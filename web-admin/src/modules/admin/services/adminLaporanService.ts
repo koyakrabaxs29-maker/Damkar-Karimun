@@ -105,3 +105,103 @@ export async function perbaruiStatusLaporanAdmin(
     // Sinkronisasi backend akan menyusul saat koneksi tersedia
   }
 }
+
+export type PeriodeBeritaAcara = "harian" | "mingguan" | "bulanan" | "tahunan";
+
+export interface BeritaAcaraAdmin {
+  id: string;
+  nomor_ba: string;
+  nomor_tiket: string;
+  tanggal: string;
+  periode: PeriodeBeritaAcara;
+  ketua_tim: string;
+  lokasi: string;
+  kronologi: string;
+  tindakan: string;
+  status_akses: "REALTIME_PEJABAT" | "MENUNGGU_PARAF";
+}
+
+const BA_CACHE_KEY = "damkar_karimun_ba_cache_v1";
+const ADMIN_HEADERS = {
+  Accept: "application/json",
+  "Content-Type": "application/json",
+  "x-damkar-role": "ADMIN_UTAMA",
+};
+
+export function simpanCacheBeritaAcara(rows: BeritaAcaraAdmin[]): void {
+  try {
+    window.localStorage.setItem(BA_CACHE_KEY, JSON.stringify(rows));
+  } catch {
+    // Abaikan error storage
+  }
+}
+
+export async function ambilDaftarBeritaAcara(
+  periode: PeriodeBeritaAcara = "tahunan"
+): Promise<BeritaAcaraAdmin[] | null> {
+  try {
+    const res = await fetch(`/api/v1/berita-acara?periode=${encodeURIComponent(periode)}`, {
+      headers: ADMIN_HEADERS,
+    });
+    if (res.ok) {
+      const payload = await res.json();
+      const rows = Array.isArray(payload) ? payload : payload?.data;
+      if (Array.isArray(rows)) {
+        simpanCacheBeritaAcara(rows);
+        return rows;
+      }
+    }
+  } catch {
+    // Fallback ke cache lokal saat API belum aktif
+  }
+
+  try {
+    const raw = window.localStorage.getItem(BA_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // Abaikan error storage
+  }
+  return null;
+}
+
+export async function terbitkanBeritaAcara(
+  payload: Omit<BeritaAcaraAdmin, "status_akses"> & { status_akses?: BeritaAcaraAdmin["status_akses"] }
+): Promise<BeritaAcaraAdmin> {
+  const body: BeritaAcaraAdmin = {
+    ...payload,
+    status_akses: payload.status_akses ?? "REALTIME_PEJABAT",
+  };
+  try {
+    const res = await fetch("/api/v1/berita-acara", {
+      method: "POST",
+      headers: ADMIN_HEADERS,
+      body: JSON.stringify(body),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      return (json?.data ?? body) as BeritaAcaraAdmin;
+    }
+  } catch {
+    // Tetap kembalikan record lokal bila offline
+  }
+  return body;
+}
+
+export async function catatKirimPimpinan(
+  id: string,
+  channel: "EMAIL" | "WHATSAPP",
+  target: string
+): Promise<void> {
+  try {
+    await fetch(`/api/v1/berita-acara/${encodeURIComponent(id)}/kirim-pimpinan`, {
+      method: "POST",
+      headers: ADMIN_HEADERS,
+      body: JSON.stringify({ channel, target }),
+    });
+  } catch {
+    // Fallback diam-diam karena klien sudah membuka mailto / wa.me
+  }
+}
