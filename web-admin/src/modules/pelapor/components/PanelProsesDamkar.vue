@@ -74,12 +74,9 @@ const markerY = computed(() => {
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
       <div>
         <p class="text-xs font-semibold uppercase tracking-wider text-red-700">
-          Live GPS Ketua Tim On Duty
+          Live Tracking
         </p>
-        <h3 class="text-base font-bold text-slate-900">
-          Proses Penanganan &amp; Pergerakan Armada Damkar Karimun
-        </h3>
-      </div>
+        </div>
 
       <button
         type="button"
@@ -95,17 +92,17 @@ const markerY = computed(() => {
       v-if="!tracking"
       class="mt-4 rounded-xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600"
     >
-      <p class="font-semibold text-slate-800">Siap melacak pergerakan Ketua Tim piket aktif</p>
+      <p class="font-semibold text-slate-800">Tracking Pergerakan Petugas Damkar</p>
       <p class="mt-1 text-xs text-slate-500">
         Kirim formulir laporan di atas untuk mengunci koordinat kejadian dan memulai pemantauan
-        posisi GPS Ketua Tim beserta estimasi tiba (ETA) secara otomatis.
+        posisi GPS petugas secara otomatis.
       </p>
     </div>
 
     <template v-else>
       <div class="mt-4 grid gap-3 sm:grid-cols-3">
         <div class="rounded-xl border border-slate-200 bg-white p-3">
-          <p class="text-[11px] font-medium text-slate-500">Ketua Tim On Duty</p>
+          <p class="text-[11px] font-medium text-slate-500">Tim On Duty</p>
           <p class="mt-0.5 text-sm font-bold text-slate-900">
             {{ tracking.ketuaTim?.nama || "Menunggu Penugasan" }}
           </p>
