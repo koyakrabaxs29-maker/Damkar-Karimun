@@ -1,0 +1,67 @@
+{
+  "common": {
+    "language": "Language",
+    "submit": "Submit Report",
+    "cancel": "Cancel",
+    "loading": "Processing..."
+  },
+  "pelapor": {
+    "title": "Karimun Fire Department Emergency Report Form",
+    "category": "Report Categories",
+    "location": "LOCATION OF INCIDENT",
+    "reporterName": "Name of Person Reporting",
+    "phone": "Telephone Number",
+    "description": "Description of the Incident",
+    "success": "The report was successfully sent to the Meral Main Post.",
+    "categories": {
+      "KEBAKARAN_BANGUNAN": "Building Fire",
+      "KEBAKARAN_LAHAN": "Land / Forest Fire",
+      "KEBAKARAN_KENDARAAN": "Vehicle Fire",
+      "EVAKUASI_HEWAN": "Hazardous Animal Evacuation",
+      "PENYELAMATAN_LAINNYA": "Other Rescue / Emergency"
+    },
+    "categoriesShort": {
+      "KEBAKARAN_BANGUNAN": "Building",
+      "KEBAKARAN_LAHAN": "Land",
+      "KEBAKARAN_KENDARAAN": "Vehicle",
+      "EVAKUASI_HEWAN": "Animal",
+      "PENYELAMATAN_LAINNYA": "Rescue"
+    },
+    "uuIteConsent": "I agree to the ITE Law provisions and recording of the last GPS location for this report.",
+    "reporterNameLabel": "Reporter Name",
+    "subtitle": "Karimun Regency Fire Dept - enter accurate incident details so units can dispatch quickly.",
+    "descriptionPh": "Describe the current conditions, landmarks/road signs, and potential hazards...",
+    "phoneLabel": "Active WhatsApp Number",
+    "phonePh": "0812xxxxxxxx or 62812xxxxxxxx",
+    "descriptionLabel": "Chronology / Location Landmarks",
+    "gpsHeading": "Device GPS Location",
+    "submitting": "Sending Report...",
+    "reporterNameHint": "At least 2 characters matching the reporter's identity.",
+    "reporterNamePh": "Example: Budi Santoso",
+    "gpsHint": "Must be active with an accuracy of <= 100 m and without Fake GPS.",
+    "standby24h": "24-Hour Availability",
+    "submitEmergency": "Submit an Emergency Report Now",
+    "errPhotoRequired": "Camera photo proof is required (at least 1 photo) before submitting the report to responders.",
+    "gpsValid": "Valid",
+    "accuracyLabel": "Accuracy",
+    "gpsInvalid": "Not Valid",
+    "gpsSearching": "Locating GPS...",
+    "gpsRefresh": "Refresh GPS",
+    "errIncompleteForm": "Complete reporter name (min. 2 chars), active WhatsApp number, description (min. 10 chars), and valid GPS.",
+    "uuIteDisclaimer": "By submitting this report, you declare that the reported incident is true.",
+    "errGpsRequired": "GPS access must be enabled and verified (accuracy <= 100 m, without Fake GPS) before the report is submitted."
+  },
+  "camera": {
+    "title": "Photo / Evidence Camera",
+    "requirement": "Required min. {min}, max. {max}",
+    "hint": "Must be captured directly from the phone camera and automatically stamped with GPS coordinates, date, and time.",
+    "processing": "Processing Photo...",
+    "openCamera": "Open Phone Camera",
+    "gpsNotLocked": "GPS is not locked yet. Enable location first so photo coordinates are recorded accurately.",
+    "noGps": "No GPS"
+  },
+  "app": {
+    "submittingToCommand": "Sending a report to the Karimun Regency Fire Department Command Center...",
+    "submitFailedHttp": "Failed to send report (HTTP {status})."
+  }
+}

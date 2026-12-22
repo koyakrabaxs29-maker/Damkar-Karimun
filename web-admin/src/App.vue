@@ -1,5 +1,7 @@
 <!-- [Oultra29] Shell Aplikasi Damkar Kabupaten Karimun (Header Full-Width + Banner Sambutan Bersih) -->
 <script setup lang="ts">
+import { useAppLocale } from "./i18n";
+const { t } = useAppLocale();
 import { onMounted, ref } from "vue";
 import { usePelaporTracking } from "./modules/pelapor/composables/usePelaporTracking";
 import PanelProsesDamkar from "./modules/pelapor/components/PanelProsesDamkar.vue";
@@ -43,7 +45,7 @@ async function onSubmitLaporan(payload: LaporanPengaduanPayload): Promise<void> 
     });
     const data = (await res.json()) as ApiReportResponse;
     if (!res.ok || !data.ok) {
-      apiError.value = data.message || `Gagal mengirim laporan (HTTP ${res.status}).`;
+      apiError.value = data.message || `t('app.submitFailedHttp').replace('{status}', String(res.status))`;
       return;
     }
     apiResponse.value = data;
@@ -80,7 +82,12 @@ const {
 
 <template>
   <div class="flex min-h-screen flex-col text-slate-900">
-    <header
+        <a
+      href="#main-pelapor"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#17124d] focus:px-4 focus:py-2.5 focus:text-xs focus:font-bold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-amber-300">
+      Lewati ke formulir laporan darurat
+    </a>
+<header
       class="sticky top-0 z-30 w-full border-b-2 border-amber-400/80 bg-gradient-to-r from-[#17124d] via-[#241d73] to-[#991b1b] text-white shadow-lg shadow-[#17124d]/20"
     >
       <div class="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
@@ -137,7 +144,7 @@ const {
       </div>
     </header>
 
-    <main class="flex-1 px-3 py-4 sm:px-4 sm:py-6">
+    <main id="main-pelapor" tabindex="-1" class="flex-1 px-3 py-4 sm:px-4 sm:py-6 focus:outline-none">
       <div class="mx-auto max-w-2xl space-y-4">
         <section
           aria-label="Sambutan Platform Digital Damkar Karimun"
@@ -171,7 +178,7 @@ const {
           class="flex items-center gap-3 rounded-2xl border border-[#241d73]/20 bg-white p-4 text-sm font-medium text-[#241d73] shadow-sm"
         >
           <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#241d73] border-t-amber-400"></span>
-          <span>Mengirim laporan ke Command Center Damkar Kabupaten Karimun...</span>
+          <span>t('app.submittingToCommand')</span>
         </section>
 
         <section

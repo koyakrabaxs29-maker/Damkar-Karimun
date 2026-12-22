@@ -3,47 +3,51 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { usePelaporGps } from "../composables/usePelaporGps";
 import { usePelaporCamera } from "../composables/usePelaporCamera";
 import KameraBuktiDamkar from "./KameraBuktiDamkar.vue";
+import LanguageSwitcher from "../../../components/LanguageSwitcher.vue";
+import { useAppLocale } from "../../../i18n";
 import {
   PERINGATAN_UU_ITE_V1,
   type KategoriKejadian,
   type LaporanPengaduanPayload,
 } from "../../../shared/types/laporan";
 
+const { t } = useAppLocale();
+
 const emit = defineEmits<{
   (e: "submit-laporan", payload: LaporanPengaduanPayload): void;
 }>();
 
-const kategoriOptions: Array<{
+const kategoriOptions = computed<Array<{
   value: KategoriKejadian;
   label: string;
   short: string;
-}> = [
+}>>(() => [
   {
     value: "KEBAKARAN_BANGUNAN",
-    label: "Kebakaran Bangunan",
-    short: "Bangunan",
+    label: t("pelapor.categories.KEBAKARAN_BANGUNAN"),
+    short: t("pelapor.categoriesShort.KEBAKARAN_BANGUNAN"),
   },
   {
     value: "KEBAKARAN_LAHAN",
-    label: "Kebakaran Lahan / Hutan",
-    short: "Lahan",
+    label: t("pelapor.categories.KEBAKARAN_LAHAN"),
+    short: t("pelapor.categoriesShort.KEBAKARAN_LAHAN"),
   },
   {
     value: "KEBAKARAN_KENDARAAN",
-    label: "Kebakaran Kendaraan",
-    short: "Kendaraan",
+    label: t("pelapor.categories.KEBAKARAN_KENDARAAN"),
+    short: t("pelapor.categoriesShort.KEBAKARAN_KENDARAAN"),
   },
   {
     value: "EVAKUASI_HEWAN",
-    label: "Evakuasi Hewan Berbahaya",
-    short: "Hewan",
+    label: t("pelapor.categories.EVAKUASI_HEWAN"),
+    short: t("pelapor.categoriesShort.EVAKUASI_HEWAN"),
   },
   {
     value: "PENYELAMATAN_LAINNYA",
-    label: "Penyelamatan / Darurat Lainnya",
-    short: "Penyelamatan",
+    label: t("pelapor.categories.PENYELAMATAN_LAINNYA"),
+    short: t("pelapor.categoriesShort.PENYELAMATAN_LAINNYA"),
   },
-];
+]);
 
 const form = reactive({
   namaPelapor: "",
@@ -122,13 +126,13 @@ async function handleSubmit(): Promise<void> {
   if (!gpsOk) {
     validationError.value =
       gpsStatus.errorMessage ||
-      "Akses GPS wajib diaktifkan dan terverifikasi (akurasi <= 100 m, tanpa Fake GPS) sebelum laporan dikirim.";
+      t('pelapor.errGpsRequired');
     return;
   }
 
   if (!hasRequiredPhoto.value) {
     validationError.value =
-      "Foto bukti dari kamera HP wajib dilampirkan (minimal 1 foto) sebelum laporan dikirim ke petugas.";
+      t('pelapor.errPhotoRequired');
     return;
   }
 
@@ -139,7 +143,7 @@ async function handleSubmit(): Promise<void> {
     gpsStatus.accuracyMeters === null
   ) {
     validationError.value =
-      "Lengkapi nama pelapor (min. 2 karakter), nomor WhatsApp aktif, deskripsi minimal 10 karakter, GPS valid (tanpa mock), minimal 1 foto kamera bukti, dan centang pernyataan UU ITE.";
+      t('pelapor.errIncompleteForm');
     return;
   }
 
@@ -178,7 +182,11 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <form
+  
+  <div class="mb-3 flex items-center justify-end">
+    <LanguageSwitcher />
+  </div>
+<form
     class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-md shadow-[#17124d]/5"
     @submit.prevent="handleSubmit">
     <div
@@ -187,10 +195,10 @@ async function handleSubmit(): Promise<void> {
         <div class="min-w-0">
           <h2
             class="text-lg font-extrabold tracking-tight text-[#17124d] sm:text-xl">
-            Formulir Laporan Darurat
+            {{ t('pelapor.title') }}
           </h2>
           <p class="mt-0.5 text-xs text-slate-600">
-            Damkar Kabupaten Karimun &mdash; isi data kejadian secara akurat agar armada dapat meluncur cepat.
+            {{ t('pelapor.subtitle') }}
           </p>
         </div>
         <span
@@ -198,7 +206,7 @@ async function handleSubmit(): Promise<void> {
           <span
             class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300"
           ></span>
-          Siaga 24 Jam
+          {{ t('pelapor.standby24h') }}
         </span>
       </div>
     </div>
@@ -209,18 +217,17 @@ async function handleSubmit(): Promise<void> {
           <label
             for="nama-pelapor"
             class="block text-xs font-bold text-[#17124d]">
-            Nama Pelapor <span class="text-red-600">*</span>
+            {{ t('pelapor.reporterNameLabel') }} <span class="text-red-600">*</span>
           </label>
           <input
-            id="nama-pelapor"
+            id="nama-pelapor" aria-describedby="nama-pelapor-hint" :aria-invalid="form.namaPelapor.trim().length > 0 && form.namaPelapor.trim().length < 2"
             v-model="form.namaPelapor"
             type="text"
             required
-            placeholder="Contoh: Budi Santoso"
-            class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#241d73] focus:outline-none focus:ring-2 focus:ring-[#241d73]/20"
+            :placeholder="t('pelapor.reporterNamePh')"
+            class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#241d73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17124d] focus:ring-2 focus:ring-[#241d73]/20"
           />
-          <p class="mt-1 text-[11px] text-slate-500">
-            Minimal 2 karakter sesuai identitas pelapor.
+          <p id="nama-pelapor-hint" class="mt-1 text-[11px] text-slate-500">{{ t('pelapor.reporterNameHint') }}
           </p>
         </div>
 
@@ -228,15 +235,15 @@ async function handleSubmit(): Promise<void> {
           <label
             for="nomor-whatsapp"
             class="block text-xs font-bold text-[#17124d]">
-            Nomor WhatsApp Aktif <span class="text-red-600">*</span>
+            {{ t('pelapor.phoneLabel') }} <span class="text-red-600">*</span>
           </label>
           <input
             id="nomor-whatsapp"
             v-model="form.nomorWhatsapp"
             type="tel"
             required
-            placeholder="0812xxxxxxxx atau 62812xxxxxxxx"
-            class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#241d73] focus:outline-none focus:ring-2 focus:ring-[#241d73]/20"
+            :placeholder="t('pelapor.phonePh')"
+            class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#241d73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17124d] focus:ring-2 focus:ring-[#241d73]/20"
           />
           <p class="mt-1 text-[11px] text-slate-500">
             Normalisasi otomatis: <span class="font-mono text-slate-700">{{ normalizedWa || "-" }}</span>
@@ -267,10 +274,10 @@ async function handleSubmit(): Promise<void> {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-xs font-bold text-[#17124d]">
-              Lokasi GPS Perangkat <span class="text-red-600">*</span>
+              {{ t('pelapor.gpsHeading') }} <span class="text-red-600">*</span>
             </h3>
             <p class="text-[11px] text-slate-600">
-              Wajib aktif dengan akurasi &le; 100 m dan tanpa Fake GPS.
+              {{ t('pelapor.gpsHint') }}
             </p>
           </div>
           <button
@@ -278,7 +285,7 @@ async function handleSubmit(): Promise<void> {
             :disabled="gpsStatus.loading"
             class="rounded-lg border border-[#17124d]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#17124d] shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
             @click="ambilLokasiGps">
-            {{ gpsStatus.loading ? "Mencari GPS..." : "Refresh GPS" }}
+            {{ gpsStatus.loading ? t('pelapor.gpsSearching') : t('pelapor.gpsRefresh') }}
           </button>
         </div>
 
@@ -294,7 +301,7 @@ async function handleSubmit(): Promise<void> {
             </p>
           </div>
           <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
-            <span class="text-[10px] font-semibold uppercase text-slate-400">Akurasi</span>
+            <span class="text-[10px] font-semibold uppercase text-slate-400">{{ t('pelapor.accuracyLabel') }}</span>
             <p class="mt-0.5 font-mono text-slate-800">
               {{ gpsStatus.accuracyMeters !== null ? `${gpsStatus.accuracyMeters} m` : "-" }}
             </p>
@@ -304,13 +311,13 @@ async function handleSubmit(): Promise<void> {
             <p
               class="mt-0.5 font-semibold"
 :class="isGpsValid ? 'text-emerald-700' : 'text-amber-700'">
-              {{ isGpsValid ? "Valid" : "Belum Valid" }}
+              {{ isGpsValid ? t('pelapor.gpsValid') : t('pelapor.gpsInvalid') }}
             </p>
           </div>
         </div>
 
         <p
-          v-if="gpsStatus.errorMessage"
+          v-if="gpsStatus.errorMessage" role="alert" aria-live="polite"
           class="mt-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
           {{ gpsStatus.errorMessage }}
         </p>
@@ -322,15 +329,15 @@ async function handleSubmit(): Promise<void> {
           <label
             for="deskripsi-kejadian"
             class="block text-xs font-bold text-[#17124d]">
-            Kronologi / Patokan Lokasi <span class="text-red-600">*</span>
+            {{ t('pelapor.descriptionLabel') }} <span class="text-red-600">*</span>
           </label>
           <textarea
             id="deskripsi-kejadian"
             v-model="form.deskripsi"
             rows="3"
             required
-            placeholder="Jelaskan kondisi terkini, titik kenal/patokan jalan, serta potensi bahaya..."
-            class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#241d73] focus:outline-none focus:ring-2 focus:ring-[#241d73]/20"
+            :placeholder="t('pelapor.descriptionPh')"
+            class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#241d73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17124d] focus:ring-2 focus:ring-[#241d73]/20"
           ></textarea>
           <p class="mt-1 text-[11px] text-slate-500">
             Minimal 10 karakter ({{ form.deskripsi.trim().length }} karakter).
@@ -354,7 +361,7 @@ async function handleSubmit(): Promise<void> {
           <span>{{ PERINGATAN_UU_ITE_V1.judul }}</span>
         </div>
         <p class="mt-2 text-xs leading-relaxed text-slate-700">
-          Dengan mengirim laporan ini, Anda menyatakan bahwa kejadian yang dilaporkan adalah benar. Penyampaian laporan palsu atau informasi bohong yang menimbulkan kerugian atau kepanikan publik dapat dikenakan sanksi pidana sesuai ketentuan UU ITE yang berlaku. Lokasi GPS terakhir perangkat Anda direkam otomatis untuk keperluan verifikasi dan penindakan.
+          {{ t('pelapor.uuIteDisclaimer') }}
         </p>
 
         <div class="mt-3 space-y-2.5">
@@ -385,7 +392,7 @@ async function handleSubmit(): Promise<void> {
               @change="handleToggleUuIte"
             />
             <span>
-              Saya memahami dan menyetujui ketentuan UU ITE serta pencatatan lokasi GPS terakhir.
+              {{ t('pelapor.uuIteConsent') }}
             </span>
           </label>
         </div>
@@ -393,6 +400,8 @@ async function handleSubmit(): Promise<void> {
 
       <p
         v-if="validationError"
+        role="alert"
+        aria-live="polite"
         class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700 sm:text-sm">
         {{ validationError }}
       </p>
@@ -402,7 +411,7 @@ async function handleSubmit(): Promise<void> {
         :disabled="!canSubmit"
         class="w-full rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-[#241d73] px-4 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-md shadow-red-900/20 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:bg-none disabled:text-slate-500 disabled:shadow-none">
         {{
-          submitting ? "Mengirim Laporan..." : "Kirim Laporan Darurat Sekarang"
+          submitting ? t('pelapor.submitting') : t('pelapor.submitEmergency')
         }}
       </button>
     </div>
