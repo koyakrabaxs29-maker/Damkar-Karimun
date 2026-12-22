@@ -94,5 +94,25 @@
     "readPage": "Read Page (TTS)",
     "stopRead": "Stop Reading",
     "reset": "Reset Settings"
+  },
+  "footer": {
+    "addressTitle": "OFFICE / COMMAND POST ADDRESS",
+    "emergencyTitle": "EMERGENCY CONTACTS",
+    "socialTitle": "MEDIA SOSIAL"
+  },
+  "brand": {
+    "title": "DAMKAR KARIMUN",
+    "name": "DAMKAR KARIMUN"
+  },
+  "gps": {
+    "coordinateLabel": "Coordinates",
+    "waiting": "Waiting...",
+    "coordinate": "Coordinates"
+  },
+  "legalWarning": {
+    "title": "LEGAL WARNING: PROHIBITION OF FALSE REPORTS"
+  },
+  "legal": {
+    "falseReportWarning": "LEGAL WARNING: PROHIBITION OF FALSE REPORTS"
   }
 }

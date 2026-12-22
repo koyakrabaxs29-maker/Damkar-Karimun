@@ -94,5 +94,25 @@
     "readPage": "Baca Halaman (TTS)",
     "stopRead": "Hentikan Baca",
     "reset": "Reset Pengaturan"
+  },
+  "footer": {
+    "addressTitle": "ALAMAT KANTOR / POS KOMANDO",
+    "emergencyTitle": "KONTAK DARURAT",
+    "socialTitle": "MEDIA SOSIAL"
+  },
+  "brand": {
+    "title": "DAMKAR KARIMUN",
+    "name": "DAMKAR KARIMUN"
+  },
+  "gps": {
+    "coordinateLabel": "Koordinat",
+    "waiting": "Menunggu...",
+    "coordinate": "Koordinat"
+  },
+  "legalWarning": {
+    "title": "PERINGATAN HUKUM: LARANGAN LAPORAN PALSU"
+  },
+  "legal": {
+    "falseReportWarning": "PERINGATAN HUKUM: LARANGAN LAPORAN PALSU"
   }
 }

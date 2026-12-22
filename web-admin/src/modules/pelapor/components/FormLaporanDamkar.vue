@@ -291,12 +291,12 @@ async function handleSubmit(): Promise<void> {
 
         <div class="mt-3 grid gap-2 text-xs sm:grid-cols-3">
           <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
-            <span class="text-[10px] font-semibold uppercase text-slate-400">Koordinat</span>
+            <span class="text-[10px] font-semibold uppercase text-slate-400">{{ t('gps.coordinate') }}</span>
             <p class="mt-0.5 font-mono text-slate-800">
               {{
                 gpsStatus.latitude !== null && gpsStatus.longitude !== null
                   ? `${gpsStatus.latitude.toFixed(6)}, ${gpsStatus.longitude.toFixed(6)}`
-                  : "Menunggu..."
+                  : t('gps.waiting')
               }}
             </p>
           </div>
