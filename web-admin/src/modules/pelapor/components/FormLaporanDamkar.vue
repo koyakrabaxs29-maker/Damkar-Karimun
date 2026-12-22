@@ -358,7 +358,7 @@ async function handleSubmit(): Promise<void> {
       <div class="rounded-2xl border-2 border-amber-400/90 bg-amber-50/70 p-4">
         <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-red-700">
           <span class="h-2.5 w-2.5 rounded-full bg-red-600"></span>
-          <span>{{ PERINGATAN_UU_ITE_V1.judul }}</span>
+          <span>{{ t('legal.falseReportWarning') }}</span>
         </div>
         <p class="mt-2 text-xs leading-relaxed text-slate-700">
           {{ t('pelapor.uuIteDisclaimer') }}

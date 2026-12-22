@@ -62,9 +62,26 @@ onBeforeUnmount(() => {
       aria-controls="damkar-a11y-panel"
       :aria-expanded="isOpen"
       :aria-label="t('a11y.toggleLabel') || 'Menu Aksesibilitas'"
+      :title="t('a11y.toggleLabel') || 'Menu Aksesibilitas'"
       @click="togglePanel"
     >
-      <span aria-hidden="true">a11y</span>
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="4.5" r="1.75" fill="currentColor" stroke="none" />
+        <path d="M5 9.5h14" />
+        <path d="M12 9.5v4.5" />
+        <path d="M12 14l-3.5 6" />
+        <path d="M12 14l3.5 6" />
+      </svg>
     </button>
 
     <div
@@ -155,19 +172,21 @@ onBeforeUnmount(() => {
 <style scoped>
 .damkar-a11y-root {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  right: 28px;
+  bottom: 20px;
   z-index: 60;
 }
 
 .damkar-a11y-fab {
-  width: 52px;
-  height: 52px;
+  width: 50px;
+  height: 50px;
   border-radius: 9999px;
   border: 2px solid #ffffff;
   background: #0f172a;
   color: #ffffff;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
 }
@@ -175,7 +194,7 @@ onBeforeUnmount(() => {
 .damkar-a11y-panel {
   position: absolute;
   right: 0;
-  bottom: 64px;
+  bottom: 62px;
   width: 280px;
   padding: 14px;
   border-radius: 14px;
