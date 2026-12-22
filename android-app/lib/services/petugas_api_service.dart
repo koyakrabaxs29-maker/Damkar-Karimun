@@ -1,0 +1,70 @@
+// [Oultra29] Klien API Modul Petugas Damkar Kabupaten Karimun
+import 'dart:convert';
+import 'dart:io';
+import '../config/app_config.dart';
+import '../models/petugas_models.dart';
+
+class PetugasApiService {
+  final HttpClient _client;
+  String? _bearerToken;
+
+  PetugasApiService({HttpClient? client}) : _client = client ?? HttpClient() {
+    _client.connectionTimeout = AppConfig.requestTimeout;
+  }
+
+  void setToken(String? token) => _bearerToken = token;
+
+  Uri _uri(String path) => Uri.parse('\\');
+
+  Map<String, String> _headers() => {
+        'Content-Type': 'application/json',
+        if (_bearerToken != null && _bearerToken!.isNotEmpty)
+          'Authorization': 'Bearer \',
+      };
+
+  Future<List<LaporanMasukPetugas>> ambilDaftarLaporan() async {
+    final req = await _client.getUrl(_uri('/api/reports')).timeout(AppConfig.requestTimeout);
+    _headers().forEach(req.headers.set);
+    final res = await req.close().timeout(AppConfig.requestTimeout);
+    final body = await utf8.decoder.bind(res).join();
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw HttpException('Gagal memuat laporan (HTTP \): \');
+    }
+    final decoded = jsonDecode(body);
+    final list = decoded is List
+        ? decoded
+        : ((decoded is Map<String, dynamic> ? (decoded['data'] ?? decoded['reports']) : const []) as List);
+    return list.whereType<Map<String, dynamic>>().map(LaporanMasukPetugas.fromJson).toList();
+  }
+
+  Future<void> updateStatusLaporan({
+    required String reportId,
+    required StatusPenangananPetugas status,
+  }) async {
+    final req = await _client
+        .patchUrl(_uri('/api/reports/\/status'))
+        .timeout(AppConfig.requestTimeout);
+    _headers().forEach(req.headers.set);
+    req.write(jsonEncode({'status': status.apiValue}));
+    final res = await req.close().timeout(AppConfig.requestTimeout);
+    final body = await utf8.decoder.bind(res).join();
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw HttpException('Gagal update status (HTTP \): \');
+    }
+  }
+
+  Future<void> kirimTelemetryGps(TelemetryGpsPetugas payload) async {
+    final req = await _client
+        .postUrl(_uri('/api/petugas/telemetry'))
+        .timeout(AppConfig.requestTimeout);
+    _headers().forEach(req.headers.set);
+    req.write(jsonEncode(payload.toJson()));
+    final res = await req.close().timeout(AppConfig.requestTimeout);
+    final body = await utf8.decoder.bind(res).join();
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw HttpException('Gagal kirim GPS (HTTP \): \');
+    }
+  }
+
+  void dispose() => _client.close(force: true);
+}
