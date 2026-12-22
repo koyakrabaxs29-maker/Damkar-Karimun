@@ -1,9 +1,92 @@
 <!-- [Oultra29] Shell Aplikasi Damkar Kabupaten Karimun (Header Full-Width + Banner Sambutan Bersih) -->
 <script setup lang="ts">
 import AccessibilityWidget from "./components/AccessibilityWidget.vue";
+import { AdminUtamaPage } from "./modules/admin";
 import { useAppLocale } from "./i18n";
 const { t } = useAppLocale();
-import { onMounted, ref } from "vue";
+// [Oultra29] Mode portal aktif (pelapor | admin) tanpa Vue Router
+const activePortal = ref<"pelapor" | "admin">(
+  typeof window !== "undefined" &&
+    (new URLSearchParams(window.location.search).get("portal") === "admin" ||
+      window.location.hash === "#admin")
+    ? "admin"
+    : "pelapor"
+);
+function setPortalMode(mode: "pelapor" | "admin"): void {
+  activePortal.value = mode;
+  try {
+    const url = new URL(window.location.href);
+    if (mode === "admin") url.searchParams.set("portal", "admin");
+    else url.searchParams.delete("portal");
+    window.history.replaceState({}, "", url.toString());
+  } catch {}
+}
+
+// [Oultra29] Geser manual footer 4 arah (kiri, kanan, atas, bawah)
+const FOOTER_OFFSET_KEY = "damkar_karimun_footer_offset";
+const footerOffset = ref<{ x: number; y: number }>({ x: 0, y: 0 });
+const isFooterDragging = ref(false);
+let footerPointerId: number | null = null;
+let footerStartX = 0;
+let footerStartY = 0;
+let footerOriginX = 0;
+let footerOriginY = 0;
+
+function clampFooterOffset(x: number, y: number): { x: number; y: number } {
+  return {
+    x: Math.max(-240, Math.min(240, Math.round(x))),
+    y: Math.max(-120, Math.min(120, Math.round(y))),
+  };
+}
+
+function saveFooterOffset(next: { x: number; y: number }): void {
+  const clamped = clampFooterOffset(next.x, next.y);
+  footerOffset.value = clamped;
+  try { window.localStorage.setItem(FOOTER_OFFSET_KEY, JSON.stringify(clamped)); } catch {}
+}
+
+function onFooterPointerDown(e: PointerEvent): void {
+  if (e.button !== 0 && e.pointerType === "mouse") return;
+  (e.currentTarget as HTMLElement | null)?.setPointerCapture?.(e.pointerId);
+  isFooterDragging.value = true;
+  footerPointerId = e.pointerId;
+  footerStartX = e.clientX;
+  footerStartY = e.clientY;
+  footerOriginX = footerOffset.value.x;
+  footerOriginY = footerOffset.value.y;
+}
+
+function onFooterPointerMove(e: PointerEvent): void {
+  if (!isFooterDragging.value || footerPointerId !== e.pointerId) return;
+  footerOffset.value = clampFooterOffset(
+    footerOriginX + (e.clientX - footerStartX),
+    footerOriginY + (e.clientY - footerStartY)
+  );
+}
+
+function onFooterPointerUp(e: PointerEvent): void {
+  if (!isFooterDragging.value || footerPointerId !== e.pointerId) return;
+  isFooterDragging.value = false;
+  footerPointerId = null;
+  saveFooterOffset(footerOffset.value);
+}
+
+function nudgeFooter(dx: number, dy: number): void {
+  saveFooterOffset({ x: footerOffset.value.x + dx, y: footerOffset.value.y + dy });
+}
+
+function onFooterKeyDown(e: KeyboardEvent): void {
+  const step = e.shiftKey ? 28 : 12;
+  if (e.key === "ArrowLeft") { e.preventDefault(); nudgeFooter(-step, 0); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); nudgeFooter(step, 0); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); nudgeFooter(0, -step); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); nudgeFooter(0, step); }
+}
+
+const footerDragStyle = computed(() => ({
+  transform: `translate3d(${footerOffset.value.x}px, ${footerOffset.value.y}px, 0)`,
+}));
+import { computed, onMounted, ref } from "vue";
 import { usePelaporTracking } from "./modules/pelapor/composables/usePelaporTracking";
 import PanelProsesDamkar from "./modules/pelapor/components/PanelProsesDamkar.vue";
 import type { LaporanPengaduanPayload } from "./shared/types/laporan";
@@ -144,7 +227,20 @@ const {
       </div>
     </header>
 
-    <main id="main-content" tabindex="-1" class="flex-1 px-3 py-4 sm:px-4 sm:py-6 focus:outline-none">
+          <div class="mx-auto flex max-w-2xl items-center justify-end gap-2 px-4 pt-3">
+        <button type="button" class="rounded-lg border px-2.5 py-1 text-xs font-bold" :class="activePortal === 'pelapor' ? 'border-[#17124d] bg-[#17124d] text-white' : 'border-slate-300 bg-white text-slate-700'" @click="setPortalMode('pelapor')">Pelapor</button>
+        <button type="button" class="rounded-lg border px-2.5 py-1 text-xs font-bold" :class="activePortal === 'admin' ? 'border-[#17124d] bg-[#17124d] text-white' : 'border-slate-300 bg-white text-slate-700'" @click="setPortalMode('admin')">Admin Utama</button>
+      </div>
+      <AdminUtamaPage
+  v-if="activePortal === 'admin'"
+  :brand-name="t('brand.name')"
+  :platform-label="t('app.platformDigital')"
+  :locale-label="'ID/EN'"
+  @switch-portal="setPortalMode"
+  @toggle-locale="() => {}"
+/>
+      <template v-else>
+      <main id="main-content" tabindex="-1" class="flex-1 px-3 py-4 sm:px-4 sm:py-6 focus:outline-none">
       <div class="mx-auto max-w-2xl space-y-4">
         <section
           :aria-label="t('app.platformDigital') + ' ' + t('brand.name')"
@@ -212,9 +308,12 @@ const {
         </details>
       </div>
     </main>
+      </template>
 
     <footer class="border-t border-amber-400/80 bg-gradient-to-r from-[#17124d] via-[#5c1244] to-[#8f1626] text-slate-100">
-      <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+  <div class="damkar-footer-align">
+<div class="damkar-footer-shift" :style="footerDragStyle">
+<div class="w-full py-6 w-full py-6">
         <div class="grid gap-6 sm:grid-cols-2 sm:items-start">
           <div class="space-y-4">
             <div class="space-y-1">
@@ -310,7 +409,31 @@ const {
           &copy; 2026 DAMKAR KARIMUN
         </div>
       </div>
-    </footer>
+    </div>
+  </div>
+</footer>
   </div>
   <AccessibilityWidget />
 </template>
+
+<style scoped>
+/* [Oultra29] Sejajarkan batas footer persis dengan header & form (max-w-2xl = 672px) */
+/* [Oultra29] Sejajarkan batas footer persis dengan header & form (max-w-2xl = 672px) */
+.damkar-footer-align {
+  width: 100%;
+  max-width: 672px;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+.damkar-footer-shift {
+  width: 100%;
+  box-sizing: border-box;
+  will-change: transform;
+}
+.damkar-footer-shift {
+  width: 100%;
+  box-sizing: border-box;
+  will-change: transform;
+}
+</style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // [Oultra29] Panel aksesibilitas WCAG (kontras, ukuran huruf, spasi, tautan, motion, TTS)
-import { nextTick, onBeforeUnmount, ref } from "vue";
+import { nextTick, onBeforeUnmount, ref, computed, onMounted } from "vue";
 import { useAccessibility } from "../composables/useAccessibility";
 import { useAppLocale } from "../i18n";
 
@@ -51,6 +51,103 @@ function togglePanel(): void {
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeyDown);
 });
+
+// [Oultra29] Geser widget aksesibilitas vertikal & horizontal
+const A11Y_OFFSET_KEY = "damkar_karimun_a11y_offset";
+const a11yOffset = ref<{ x: number; y: number }>({ x: 0, y: 0 });
+const isA11yDragging = ref(false);
+let a11yPointerId: number | null = null;
+let a11yStartX = 0;
+let a11yStartY = 0;
+let a11yOriginX = 0;
+let a11yOriginY = 0;
+let a11yMovedBeyondThreshold = false;
+let suppressToggleOnce = false;
+
+function clampA11yOffset(x: number, y: number): { x: number; y: number } {
+  const maxX = typeof window !== "undefined" ? Math.max(120, window.innerWidth - 96) : 900;
+  const maxY = typeof window !== "undefined" ? Math.max(120, window.innerHeight - 96) : 700;
+  return {
+    x: Math.max(-maxX, Math.min(24, Math.round(x))),
+    y: Math.max(-maxY, Math.min(24, Math.round(y))),
+  };
+}
+
+function saveA11yOffset(next: { x: number; y: number }): void {
+  const clamped = clampA11yOffset(next.x, next.y);
+  a11yOffset.value = clamped;
+  try { window.localStorage.setItem(A11Y_OFFSET_KEY, JSON.stringify(clamped)); } catch {}
+}
+
+function onA11yPointerDown(e: PointerEvent): void {
+  if (e.button !== 0 && e.pointerType === "mouse") return;
+  (e.currentTarget as HTMLElement | null)?.setPointerCapture?.(e.pointerId);
+  a11yPointerId = e.pointerId;
+  isA11yDragging.value = false;
+  a11yMovedBeyondThreshold = false;
+  a11yStartX = e.clientX;
+  a11yStartY = e.clientY;
+  a11yOriginX = a11yOffset.value.x;
+  a11yOriginY = a11yOffset.value.y;
+}
+
+function onA11yPointerMove(e: PointerEvent): void {
+  if (a11yPointerId !== e.pointerId) return;
+  const dx = e.clientX - a11yStartX;
+  const dy = e.clientY - a11yStartY;
+  if (!a11yMovedBeyondThreshold && Math.hypot(dx, dy) >= 6) {
+    a11yMovedBeyondThreshold = true;
+    isA11yDragging.value = true;
+    suppressToggleOnce = true;
+  }
+  if (!a11yMovedBeyondThreshold) return;
+  a11yOffset.value = clampA11yOffset(a11yOriginX + dx, a11yOriginY + dy);
+}
+
+function onA11yPointerUp(e: PointerEvent): void {
+  if (a11yPointerId !== e.pointerId) return;
+  const wasDragging = a11yMovedBeyondThreshold;
+  a11yPointerId = null;
+  isA11yDragging.value = false;
+  a11yMovedBeyondThreshold = false;
+  if (wasDragging) {
+    saveA11yOffset(a11yOffset.value);
+    window.setTimeout(() => { suppressToggleOnce = false; }, 0);
+  }
+}
+
+function onA11yToggleClick(): void {
+  if (suppressToggleOnce) return;
+  togglePanel();
+}
+
+function nudgeA11y(dx: number, dy: number): void {
+  saveA11yOffset({ x: a11yOffset.value.x + dx, y: a11yOffset.value.y + dy });
+}
+
+function onA11yKeyDown(e: KeyboardEvent): void {
+  if (!e.altKey) return;
+  const step = e.shiftKey ? 32 : 16;
+  if (e.key === "ArrowLeft") { e.preventDefault(); nudgeA11y(-step, 0); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); nudgeA11y(step, 0); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); nudgeA11y(0, -step); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); nudgeA11y(0, step); }
+}
+
+const a11yPositionStyle = computed(() => ({
+  transform: `translate3d(${a11yOffset.value.x}px, ${a11yOffset.value.y}px, 0)`,
+}));
+
+onMounted(() => {
+  try {
+    const raw = window.localStorage.getItem(A11Y_OFFSET_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.x === "number" && typeof parsed?.y === "number") {
+      a11yOffset.value = clampA11yOffset(parsed.x, parsed.y);
+    }
+  } catch {}
+});
 </script>
 
 <template>
@@ -63,8 +160,8 @@ onBeforeUnmount(() => {
       :aria-expanded="isOpen"
       :aria-label="t('a11y.toggleLabel') || 'Menu Aksesibilitas'"
       :title="t('a11y.toggleLabel') || 'Menu Aksesibilitas'"
-      @click="togglePanel"
-    >
+      @click="onA11yToggleClick"
+     :style="a11yPositionStyle" @pointerdown="onA11yPointerDown" @pointermove="onA11yPointerMove" @pointerup="onA11yPointerUp" @pointercancel="onA11yPointerUp" @keydown="onA11yKeyDown">
       <svg
         viewBox="0 0 24 24"
         width="24"
@@ -93,6 +190,7 @@ onBeforeUnmount(() => {
       aria-modal="false"
       :aria-label="t('a11y.title') || 'Aksesibilitas Web'"
     >
+        <div class="damkar-a11y-move-row"><span>{{ a11yOffset.x }}px, {{ a11yOffset.y }}px</span><button type="button" @click="saveA11yOffset({ x: 0, y: 0 })">Reset</button></div>
       <div class="damkar-a11y-header">
         <strong>{{ t("a11y.title") || "Aksesibilitas Web" }}</strong>
         <button type="button" @click="closePanel(true)">
