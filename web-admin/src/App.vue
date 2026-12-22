@@ -1,5 +1,6 @@
 <!-- [Oultra29] Shell Aplikasi Damkar Kabupaten Karimun (Header Full-Width + Banner Sambutan Bersih) -->
 <script setup lang="ts">
+import AccessibilityWidget from "./components/AccessibilityWidget.vue";
 import { useAppLocale } from "./i18n";
 const { t } = useAppLocale();
 import { onMounted, ref } from "vue";
@@ -81,6 +82,7 @@ const {
 </script>
 
 <template>
+  <a href="#main-content" class="sr-only">Skip to main content</a>
   <div class="flex min-h-screen flex-col text-slate-900">
         <a
       href="#main-pelapor"
@@ -314,4 +316,5 @@ const {
       </div>
     </footer>
   </div>
+  <AccessibilityWidget />
 </template>

@@ -81,5 +81,18 @@
   "tracking": {
     "title": "Tracking Pergerakan Petugas Damkar",
     "emptyHint": "Kirim formulir laporan di atas untuk mengunci koordinat kejadian dan memulai pemantauan posisi GPS petugas secara otomatis."
+  },
+  "a11y": {
+    "toggleLabel": "Menu Aksesibilitas",
+    "title": "Aksesibilitas Web",
+    "close": "Tutup",
+    "fontSize": "Ukuran Huruf",
+    "highContrast": "Kontras Tinggi",
+    "wideSpacing": "Spasi Teks Lebar",
+    "highlightLinks": "Sorot Tautan",
+    "reducedMotion": "Kurangi Animasi",
+    "readPage": "Baca Halaman (TTS)",
+    "stopRead": "Hentikan Baca",
+    "reset": "Reset Pengaturan"
   }
 }

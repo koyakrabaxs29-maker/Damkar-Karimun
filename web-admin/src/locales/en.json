@@ -81,5 +81,18 @@
   "tracking": {
     "title": "Firefighter Movement Tracking",
     "emptyHint": "Submit the report form above to lock incident coordinates and automatically start firefighter GPS tracking."
+  },
+  "a11y": {
+    "toggleLabel": "Accessibility Menu",
+    "title": "Web Accessibility",
+    "close": "Close",
+    "fontSize": "Font Size",
+    "highContrast": "High Contrast",
+    "wideSpacing": "Wide Text Spacing",
+    "highlightLinks": "Highlight Links",
+    "reducedMotion": "Reduce Motion",
+    "readPage": "Read Page (TTS)",
+    "stopRead": "Stop Reading",
+    "reset": "Reset Settings"
   }
 }
