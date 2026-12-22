@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LaporanPengaduanDamkarKarimun",
+  "description": "[Oultra29] Kontrak payload laporan pengaduan warga tanpa registrasi (WA + GPS wajib + persetujuan UU ITE).",
+  "type": "object",
+  "required": [
+    "client_report_id",
+    "nomor_whatsapp",
+    "kategori_kejadian",
+    "deskripsi",
+    "lokasi_gps",
+    "persetujuan_uu_ite",
+    "timestamp_klien"
+  ],
+  "properties": {
+    "client_report_id": {
+      "type": "string",
+      "description": "UUID v4 idempotency key untuk mencegah duplikasi saat lonjakan traffic."
+    },
+    "nomor_whatsapp": {
+      "type": "string",
+      "pattern": "^628[0-9]{8,12}$",
+      "description": "Format internasional tanpa tanda + (contoh: 6281234567890)."
+    },
+    "kategori_kejadian": {
+      "type": "string",
+      "enum": [
+        "KEBAKARAN_BANGUNAN",
+        "KEBAKARAN_LAHAN",
+        "KEBAKARAN_KENDARAAN",
+        "EVAKUASI_HEWAN",
+        "PENYELAMATAN_LAINNYA"
+      ]
+    },
+    "deskripsi": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 1000
+    },
+    "lokasi_gps": {
+      "type": "object",
+      "required": ["latitude", "longitude", "accuracy_meters", "is_mock_location", "captured_at"],
+      "properties": {
+        "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+        "accuracy_meters": { "type": "number", "minimum": 0, "maximum": 100 },
+        "is_mock_location": { "type": "boolean" },
+        "captured_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "media_urls": {
+      "type": "array",
+      "items": { "type": "string", "format": "uri" },
+      "maxItems": 3
+    },
+    "persetujuan_uu_ite": {
+      "type": "object",
+      "required": ["disetujui", "versi_teks", "waktu_persetujuan"],
+      "properties": {
+        "disetujui": { "type": "boolean", "const": true },
+        "versi_teks": { "type": "string" },
+        "waktu_persetujuan": { "type": "string", "format": "date-time" }
+      }
+    },
+    "timestamp_klien": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

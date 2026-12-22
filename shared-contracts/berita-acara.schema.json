@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BeritaAcaraKejadianDamkarKarimun",
+  "description": "[Oultra29] Kontrak Berita Acara Kejadian Lapangan (Ketua Tim -> Akses Real-Time Pejabat & Distribusi Pimpinan).",
+  "type": "object",
+  "required": [
+    "id",
+    "nomor_ba",
+    "nomor_tiket",
+    "tanggal",
+    "periode",
+    "ketua_tim",
+    "lokasi",
+    "kronologi",
+    "tindakan",
+    "status_akses"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 3 },
+    "nomor_ba": { "type": "string", "minLength": 5 },
+    "nomor_tiket": { "type": "string", "minLength": 3 },
+    "tanggal": { "type": "string", "minLength": 5 },
+    "periode": {
+      "type": "string",
+      "enum": ["harian", "mingguan", "bulanan", "tahunan"]
+    },
+    "ketua_tim": { "type": "string", "minLength": 2 },
+    "posko_id": { "type": "string" },
+    "lokasi": { "type": "string", "minLength": 3 },
+    "kronologi": { "type": "string", "minLength": 5 },
+    "tindakan": { "type": "string", "minLength": 5 },
+    "status_akses": {
+      "type": "string",
+      "enum": ["REALTIME_PEJABAT", "MENUNGGU_PARAF"]
+    },
+    "created_by_role": {
+      "type": "string",
+      "enum": ["ADMIN_UTAMA", "KETUA_TIM"]
+    }
+  }
+}

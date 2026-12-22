@@ -1,0 +1,38 @@
+{
+  "title": "DamkarKarimunRoleCapabilities",
+  "description": "[Oultra29] Batas fitur Pusat Komando Web dan aplikasi Android Pelapor vs Personil Damkar.",
+  "roles": {
+    "ADMIN_UTAMA": {
+      "surface": "web-admin",
+      "canViewDashboard": true,
+      "canManagePersonnel": true,
+      "canViewBeritaAcara": true,
+      "canCreateBeritaAcara": true,
+      "canDispatchPimpinan": true
+    },
+    "KETUA_TIM": {
+      "surface": "android-personil",
+      "canViewAssignedTasks": true,
+      "canUpdateTaskStatus": true,
+      "canViewBeritaAcara": true,
+      "canCreateBeritaAcara": true,
+      "canDispatchPimpinan": false
+    },
+    "ANGGOTA": {
+      "surface": "android-personil",
+      "canViewAssignedTasks": true,
+      "canUpdateTaskStatus": true,
+      "canViewBeritaAcara": false,
+      "canCreateBeritaAcara": false,
+      "canDispatchPimpinan": false
+    },
+    "PELAPOR": {
+      "surface": "android-pelapor",
+      "canSubmitReport": true,
+      "canTrackOwnTicket": true,
+      "canViewBeritaAcara": false,
+      "canCreateBeritaAcara": false,
+      "canDispatchPimpinan": false
+    }
+  }
+}
