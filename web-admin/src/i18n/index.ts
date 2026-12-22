@@ -1,77 +1,107 @@
-// [Oultra29] Runtime locale reaktif berbasis JSON lokal (offline-safe, tanpa npm registry)
-import { ref } from 'vue';
-import id from '../locales/id.json';
-import en from '../locales/en.json';
+// [Oultra29] Runtime i18n offline-safe dengan auto-detect browser & sinkronisasi dokumen
+import { computed, ref, watch } from "vue";
+import idLocale from "../locales/id.json";
+import enLocale from "../locales/en.json";
 
-const STORAGE_KEY = 'damkar_karimun_locale';
-export const SUPPORTED_LOCALES = ['id', 'en'] as const;
-export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
+export type AppLocale = "id" | "en";
 
-type MessagesMap = Record<string, unknown>;
-const MESSAGES: Record<AppLocale, MessagesMap> = {
-  id: id as MessagesMap,
-  en: en as MessagesMap,
+const STORAGE_KEY = "damkar_karimun_locale";
+const MANUAL_KEY = "damkar_karimun_locale_manual";
+
+const MESSAGES: Record<AppLocale, Record<string, unknown>> = {
+  id: idLocale as Record<string, unknown>,
+  en: enLocale as Record<string, unknown>,
 };
 
-function detectInitialLocale(): AppLocale {
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved && (SUPPORTED_LOCALES as readonly string[]).includes(saved)) {
-      return saved as AppLocale;
+function detectBrowserLocale(): AppLocale {
+  if (typeof navigator === "undefined") return "id";
+  const candidates = [
+    ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+    navigator.language,
+  ].filter(Boolean);
+
+  for (const tag of candidates) {
+    const normalized = String(tag).toLowerCase();
+    if (normalized.startsWith("en")) return "en";
+    if (normalized.startsWith("id") || normalized.startsWith("ms")) return "id";
+  }
+  return "id";
+}
+
+function resolveInitialLocale(): AppLocale {
+  if (typeof window === "undefined") return "id";
+  const isManual = window.localStorage.getItem(MANUAL_KEY) === "1";
+  const saved = window.localStorage.getItem(STORAGE_KEY);
+  if (isManual && (saved === "id" || saved === "en")) {
+    return saved;
+  }
+  const detected = detectBrowserLocale();
+  window.localStorage.setItem(STORAGE_KEY, detected);
+  return detected;
+}
+
+const currentLocale = ref<AppLocale>(resolveInitialLocale());
+
+function getByPath(obj: Record<string, unknown>, path: string): unknown {
+  return path.split(".").reduce<unknown>((acc, key) => {
+    if (acc && typeof acc === "object" && key in acc) {
+      return (acc as Record<string, unknown>)[key];
     }
-  } catch {
-    // Abaikan jika storage diblokir
+    return undefined;
+  }, obj);
+}
+
+export function translateKey(key: string, locale: AppLocale = currentLocale.value): string {
+  const primary = getByPath(MESSAGES[locale], key);
+  if (typeof primary === "string") return primary;
+  const fallback = getByPath(MESSAGES.id, key);
+  if (typeof fallback === "string") return fallback;
+  return key;
+}
+
+function syncDocumentLocale(locale: AppLocale): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.setAttribute("lang", locale === "en" ? "en" : "id");
+  const title = translateKey("app.documentTitle", locale);
+  if (title !== "app.documentTitle") {
+    document.title = title;
   }
-  const navLang = (navigator.language || 'id').toLowerCase().split('-')[0];
-  return (SUPPORTED_LOCALES as readonly string[]).includes(navLang)
-    ? (navLang as AppLocale)
-    : 'id';
 }
 
-const currentLocale = ref<AppLocale>(detectInitialLocale());
-if (typeof document !== 'undefined') {
-  document.documentElement.lang = currentLocale.value;
-}
+syncDocumentLocale(currentLocale.value);
 
-function resolveKey(obj: MessagesMap, key: string): string | undefined {
-  const parts = key.split('.');
-  let cur: unknown = obj;
-  for (const part of parts) {
-    if (!cur || typeof cur !== 'object') return undefined;
-    cur = (cur as Record<string, unknown>)[part];
-  }
-  return typeof cur === 'string' ? cur : undefined;
-}
+watch(
+  currentLocale,
+  (next) => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    }
+    syncDocumentLocale(next);
+  },
+  { immediate: false }
+);
 
-export function setAppLocale(locale: AppLocale): void {
+export function setAppLocale(locale: AppLocale, manual = true): void {
   currentLocale.value = locale;
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = locale;
-  }
-  try {
-    window.localStorage.setItem(STORAGE_KEY, locale);
-  } catch {
-    // Abaikan jika storage diblokir
+  if (typeof window !== "undefined" && manual) {
+    window.localStorage.setItem(MANUAL_KEY, "1");
   }
 }
 
-export function translateKey(key: string, params?: Record<string, string | number>): string {
-  const activeDict = MESSAGES[currentLocale.value] ?? MESSAGES.id;
-  const fallbackDict = MESSAGES.id;
-  let text = resolveKey(activeDict, key) ?? resolveKey(fallbackDict, key) ?? key;
-
-  if (params) {
-    for (const [k, v] of Object.entries(params)) {
-      text = text.replaceAll(`{${k}}`, String(v));
-    }
+export function resetAutoLocale(): void {
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem(MANUAL_KEY);
   }
-  return text;
+  setAppLocale(detectBrowserLocale(), false);
 }
 
 export function useAppLocale() {
+  const locale = computed(() => currentLocale.value);
+  const t = (key: string) => translateKey(key, currentLocale.value);
   return {
-    locale: currentLocale,
-    setLocale: setAppLocale,
-    t: translateKey,
+    locale,
+    t,
+    setLocale: (next: AppLocale) => setAppLocale(next, true),
+    resetAutoLocale,
   };
 }

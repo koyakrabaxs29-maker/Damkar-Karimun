@@ -1,67 +1,85 @@
 {
-    "common":  {
-                   "language":  "Bahasa",
-                   "submit":  "Kirim Laporan",
-                   "cancel":  "Batal",
-                   "loading":  "Memproses..."
-               },
-    "pelapor":  {
-                    "title":  "Form Laporan Darurat Damkar Karimun",
-                    "category":  "Kategori Laporan",
-                    "location":  "Lokasi Kejadian",
-                    "reporterName":  "Nama Pelapor",
-                    "phone":  "Nomor Telepon",
-                    "description":  "Deskripsi Kejadian",
-                    "success":  "Laporan berhasil dikirim ke Posko Induk Meral.",
-                    "categories":  {
-                                       "KEBAKARAN_BANGUNAN":  "Kebakaran Bangunan",
-                                       "KEBAKARAN_LAHAN":  "Kebakaran Lahan / Hutan",
-                                       "KEBAKARAN_KENDARAAN":  "Kebakaran Kendaraan",
-                                       "EVAKUASI_HEWAN":  "Evakuasi Hewan Berbahaya",
-                                       "PENYELAMATAN_LAINNYA":  "Penyelamatan / Darurat Lainnya"
-                                   },
-                    "categoriesShort":  {
-                                            "KEBAKARAN_BANGUNAN":  "Bangunan",
-                                            "KEBAKARAN_LAHAN":  "Lahan",
-                                            "KEBAKARAN_KENDARAAN":  "Kendaraan",
-                                            "EVAKUASI_HEWAN":  "Hewan",
-                                            "PENYELAMATAN_LAINNYA":  "Penyelamatan"
-                                        },
-                    "uuIteConsent":  "Saya memahami dan menyetujui ketentuan UU ITE serta pencatatan lokasi GPS terakhir.",
-                    "reporterNameLabel":  "Nama Pelapor",
-                    "subtitle":  "Damkar Kabupaten Karimun — isi data kejadian secara akurat agar armada dapat meluncur cepat.",
-                    "descriptionPh":  "Jelaskan kondisi terkini, titik kenal/patokan jalan, serta potensi bahaya...",
-                    "phoneLabel":  "Nomor WhatsApp Aktif",
-                    "phonePh":  "0812xxxxxxxx atau 62812xxxxxxxx",
-                    "descriptionLabel":  "Kronologi / Patokan Lokasi",
-                    "gpsHeading":  "Lokasi GPS Perangkat",
-                    "submitting":  "Mengirim Laporan...",
-                    "reporterNameHint":  "Minimal 2 karakter sesuai identitas pelapor.",
-                    "reporterNamePh":  "Contoh: Budi Santoso",
-                    "gpsHint":  "Wajib aktif dengan akurasi \u003c= 100 m dan tanpa Fake GPS.",
-                    "standby24h":  "Siaga 24 Jam",
-                    "submitEmergency":  "Kirim Laporan Darurat Sekarang",
-                    "errPhotoRequired":  "Foto bukti dari kamera HP wajib dilampirkan (minimal 1 foto) sebelum laporan dikirim ke petugas.",
-                    "gpsValid":  "Valid",
-                    "accuracyLabel":  "Akurasi",
-                    "gpsInvalid":  "Belum Valid",
-                    "gpsSearching":  "Mencari GPS...",
-                    "gpsRefresh":  "Refresh GPS",
-                    "errIncompleteForm":  "Lengkapi nama pelapor (min. 2 karakter), nomor WhatsApp aktif, deskripsi minimal 10 karakter, dan GPS valid.",
-                    "uuIteDisclaimer":  "Dengan mengirim laporan ini, Anda menyatakan bahwa kejadian yang dilaporkan adalah benar.",
-                    "errGpsRequired":  "Akses GPS wajib diaktifkan dan terverifikasi (akurasi \u003c= 100 m, tanpa Fake GPS) sebelum laporan dikirim."
-                },
-    "camera":  {
-                   "title":  "Kamera Foto / Bukti",
-                   "requirement":  "Wajib min. {min}, maks. {max}",
-                   "hint":  "Wajib diambil langsung dari kamera HP dan otomatis ditempeli koordinat GPS, tanggal, serta waktu.",
-                   "processing":  "Memproses Foto...",
-                   "openCamera":  "Buka Kamera HP",
-                   "gpsNotLocked":  "GPS belum terkunci. Aktifkan lokasi terlebih dahulu agar koordinat foto tercatat akurat.",
-                   "noGps":  "Tanpa GPS"
-               },
-    "app":  {
-                "submittingToCommand":  "Mengirim laporan ke Command Center Damkar Kabupaten Karimun...",
-                "submitFailedHttp":  "Gagal mengirim laporan (HTTP {status})."
-            }
+  "common": {
+    "language": "Bahasa",
+    "submit": "Kirim Laporan",
+    "cancel": "Batal",
+    "loading": "Memproses..."
+  },
+  "pelapor": {
+    "title": "Form Laporan Darurat Damkar Karimun",
+    "category": "Kategori Laporan",
+    "location": "Lokasi Kejadian",
+    "reporterName": "Nama Pelapor",
+    "phone": "Nomor Telepon",
+    "description": "Deskripsi Kejadian",
+    "success": "Laporan berhasil dikirim ke Posko Induk Meral.",
+    "categories": {
+      "KEBAKARAN_BANGUNAN": "Kebakaran Bangunan",
+      "KEBAKARAN_LAHAN": "Kebakaran Lahan / Hutan",
+      "KEBAKARAN_KENDARAAN": "Kebakaran Kendaraan",
+      "EVAKUASI_HEWAN": "Evakuasi Hewan Berbahaya",
+      "PENYELAMATAN_LAINNYA": "Penyelamatan / Darurat Lainnya"
+    },
+    "categoriesShort": {
+      "KEBAKARAN_BANGUNAN": "Bangunan",
+      "KEBAKARAN_LAHAN": "Lahan",
+      "KEBAKARAN_KENDARAAN": "Kendaraan",
+      "EVAKUASI_HEWAN": "Hewan",
+      "PENYELAMATAN_LAINNYA": "Penyelamatan"
+    },
+    "uuIteConsent": "Saya memahami dan menyetujui ketentuan UU ITE serta pencatatan lokasi GPS terakhir.",
+    "reporterNameLabel": "Nama Pelapor",
+    "subtitle": "Damkar Kabupaten Karimun — isi data kejadian secara akurat agar armada dapat meluncur cepat.",
+    "descriptionPh": "Jelaskan kondisi terkini, titik kenal/patokan jalan, serta potensi bahaya...",
+    "phoneLabel": "Nomor WhatsApp Aktif",
+    "phonePh": "0812xxxxxxxx atau 62812xxxxxxxx",
+    "descriptionLabel": "Kronologi / Patokan Lokasi",
+    "gpsHeading": "Lokasi GPS Perangkat",
+    "submitting": "Mengirim Laporan...",
+    "reporterNameHint": "Minimal 2 karakter sesuai identitas pelapor.",
+    "reporterNamePh": "Contoh: Budi Santoso",
+    "gpsHint": "Wajib aktif dengan akurasi <= 100 m dan tanpa Fake GPS.",
+    "standby24h": "Siaga 24 Jam",
+    "submitEmergency": "Kirim Laporan Darurat Sekarang",
+    "errPhotoRequired": "Foto bukti dari kamera HP wajib dilampirkan (minimal 1 foto) sebelum laporan dikirim ke petugas.",
+    "gpsValid": "Valid",
+    "accuracyLabel": "Akurasi",
+    "gpsInvalid": "Belum Valid",
+    "gpsSearching": "Mencari GPS...",
+    "gpsRefresh": "Refresh GPS",
+    "errIncompleteForm": "Lengkapi nama pelapor (min. 2 karakter), nomor WhatsApp aktif, deskripsi minimal 10 karakter, dan GPS valid.",
+    "uuIteDisclaimer": "Dengan mengirim laporan ini, Anda menyatakan bahwa kejadian yang dilaporkan adalah benar.",
+    "errGpsRequired": "Akses GPS wajib diaktifkan dan terverifikasi (akurasi <= 100 m, tanpa Fake GPS) sebelum laporan dikirim.",
+    "categoryLabel": "Kategori Kejadian",
+    "waiting": "Menunggu...",
+    "gpsTimeoutFallback": "Waktu tunggu GPS habis. Sistem sedang mencoba mengambil posisi terakhir kembali.",
+    "descMinCount": "Minimal 10 karakter ({count} karakter).",
+    "legalWarningTitle": "PERINGATAN HUKUM: LARANGAN LAPORAN PALSU",
+    "legalBasisLink": "Dasar Hukum Tentang Laporan Palsu",
+    "autoNormalize": "Normalisasi otomatis"
+  },
+  "camera": {
+    "title": "Kamera Foto / Bukti",
+    "requirement": "Wajib min. {min}, maks. {max}",
+    "hint": "Wajib diambil langsung dari kamera HP dan otomatis ditempeli koordinat GPS, tanggal, serta waktu.",
+    "processing": "Memproses Foto...",
+    "openCamera": "Buka Kamera HP",
+    "gpsNotLocked": "GPS belum terkunci. Aktifkan lokasi terlebih dahulu agar koordinat foto tercatat akurat.",
+    "noGps": "Tanpa GPS"
+  },
+  "app": {
+    "submittingToCommand": "Mengirim laporan ke Command Center Damkar Kabupaten Karimun...",
+    "submitFailedHttp": "Gagal mengirim laporan (HTTP {status}).",
+    "welcomePrefix": "Selamat Datang",
+    "platformDigital": "Platform DIGITAL",
+    "officeAddressLabel": "Alamat Kantor / Posko",
+    "officeAddressValue": "Jalan Jendral Sudirman Komplek Perkantoran Gedung Bukit Karya Lt. 1",
+    "districtLabel": "Kecamatan Meral",
+    "emergencyContactLabel": "Kontak Darurat",
+    "inPlatformPrefix": "di"
+  },
+  "tracking": {
+    "title": "Tracking Pergerakan Petugas Damkar",
+    "emptyHint": "Kirim formulir laporan di atas untuk mengunci koordinat kejadian dan memulai pemantauan posisi GPS petugas secara otomatis."
+  }
 }

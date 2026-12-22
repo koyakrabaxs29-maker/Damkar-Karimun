@@ -1,148 +1,104 @@
-// [Oultra29] Skrip sinkronisasi & terjemahan otomatis kamus i18n
-import fs from 'node:fs';
-import path from 'node:path';
-import crypto from 'node:crypto';
+// [Oultra29] Sinkronisasi otomatis id.json <-> en.json (offline-safe + hook auto-translate opsional)
+import fs from "node:fs";
+import path from "node:path";
 
-const ROOT = process.cwd();
-const LOCALES_DIR = path.join(ROOT, 'src', 'locales');
-const CACHE_PATH = path.join(ROOT, 'scripts', '.locales-cache.json');
-const SOURCE_LOCALE = 'id';
+const root = process.cwd();
+const idPath = path.join(root, "src/locales/id.json");
+const enPath = path.join(root, "src/locales/en.json");
 
-const args = process.argv.slice(2);
-const targetsArg = args.find((a) => a.startsWith('--targets='));
-const TARGET_LOCALES = (targetsArg ? targetsArg.split('=')[1] : 'en')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
+const TERM_MAP = new Map([
+  ["Selamat Datang", "Welcome"],
+  ["Platform DIGITAL", "DIGITAL Platform"],
+  ["Kategori Kejadian", "Incident Category"],
+  ["Menunggu...", "Waiting..."],
+  ["Normalisasi otomatis", "Auto-normalized"],
+  ["Alamat Kantor / Posko", "Office / Command Post Address"],
+  ["Kecamatan Meral", "Meral District"],
+  ["Kontak Darurat", "Emergency Contacts"],
+  ["Tracking Pergerakan Petugas Damkar", "Firefighter Movement Tracking"],
+  ["PERINGATAN HUKUM: LARANGAN LAPORAN PALSU", "LEGAL WARNING: FALSE REPORTS PROHIBITED"],
+  ["Dasar Hukum Tentang Laporan Palsu", "Legal Basis for False Reports"],
+]);
 
-const CHECK_ONLY = args.includes('--check');
-const API_URL = process.env.TRANSLATE_API_URL || 'https://api.mymemory.translated.net/get';
-
-function sha256(text) {
-  return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
-}
-
-function flattenObj(obj, prefix = '', out = {}) {
-  for (const [k, v] of Object.entries(obj || {})) {
-    const key = prefix ? `${prefix}.${k}` : k;
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      flattenObj(v, key, out);
-    } else {
-      out[key] = String(v ?? '');
-    }
-  }
-  return out;
-}
-
-function unflattenObj(flat) {
-  const root = {};
-  for (const [key, val] of Object.entries(flat)) {
-    const parts = key.split('.');
-    let cur = root;
-    for (let i = 0; i < parts.length - 1; i++) {
-      const p = parts[i];
-      if (!cur[p] || typeof cur[p] !== 'object') cur[p] = {};
-      cur = cur[p];
-    }
-    cur[parts[parts.length - 1]] = val;
-  }
-  return root;
-}
-
-function protectPlaceholders(text) {
-  const tokens = [];
-  const masked = text.replace(/\{[^}]+\}/g, (match) => {
-    const token = `ZZTOKEN${tokens.length}ZZ`;
-    tokens.push({ token, match });
-    return token;
-  });
-  return { masked, tokens };
-}
-
-function restorePlaceholders(text, tokens) {
-  let out = text;
-  for (const { token, match } of tokens) {
-    out = out.replaceAll(token, match);
-  }
-  return out;
-}
-
-async function translateText(text, sourceLang, targetLang) {
-  const { masked, tokens } = protectPlaceholders(text);
-  try {
-    const url = new URL(API_URL);
-    url.searchParams.set('q', masked);
-    url.searchParams.set('langpair', `${sourceLang}|${targetLang}`);
-
-    const res = await fetch(url.toString(), { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const translated = data?.responseData?.translatedText;
-    if (!translated) throw new Error('Empty responseData');
-    return restorePlaceholders(translated, tokens);
-  } catch {
-    return text;
-  }
-}
-
-function loadJsonSafe(filePath) {
+function readJson(filePath) {
   if (!fs.existsSync(filePath)) return {};
-  const raw = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
+  const raw = fs.readFileSync(filePath, "utf8").replace(/^\uFEFF/, "");
   return JSON.parse(raw);
 }
 
-function writeJson(filePath, obj) {
-  const content = JSON.stringify(obj, null, 2).replace(/\n/g, '\r\n') + '\r\n';
-  fs.writeFileSync(filePath, content, { encoding: 'utf8' });
+function writeJsonCrlf(filePath, data) {
+  const json = JSON.stringify(data, null, 2).replace(/\r?\n/g, "\r\n") + "\r\n";
+  fs.writeFileSync(filePath, json, "utf8");
 }
 
-async function main() {
-  const sourcePath = path.join(LOCALES_DIR, `${SOURCE_LOCALE}.json`);
-  const sourceFlat = flattenObj(loadJsonSafe(sourcePath));
-  const cache = loadJsonSafe(CACHE_PATH);
-  let missingCount = 0;
+function fallbackTranslate(value) {
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  if (TERM_MAP.has(trimmed)) return TERM_MAP.get(trimmed);
 
-  for (const target of TARGET_LOCALES) {
-    const targetPath = path.join(LOCALES_DIR, `${target}.json`);
-    const targetFlat = flattenObj(loadJsonSafe(targetPath));
-    const cacheKey = `${SOURCE_LOCALE}->${target}`;
-    cache[cacheKey] = cache[cacheKey] || {};
-    const nextFlat = {};
+  let out = value;
+  for (const [idTerm, enTerm] of TERM_MAP.entries()) {
+    out = out.split(idTerm).join(enTerm);
+  }
+  return out;
+}
 
-    for (const [key, srcText] of Object.entries(sourceFlat)) {
-      const srcHash = sha256(srcText);
-      const prev = cache[cacheKey][key];
-      const hasExisting = Object.prototype.hasOwnProperty.call(targetFlat, key);
-      const needsUpdate = !hasExisting || !prev || prev.hash !== srcHash;
+async function maybeRemoteTranslate(texts) {
+  const endpoint = process.env.DAMKAR_TRANSLATE_ENDPOINT;
+  if (!endpoint || !Array.isArray(texts) || texts.length === 0) return null;
 
-      if (!needsUpdate) {
-        nextFlat[key] = targetFlat[key];
-        continue;
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: "id", target: "en", texts }),
+    });
+    if (!res.ok) return null;
+    const payload = await res.json();
+    if (Array.isArray(payload?.translations) && payload.translations.length === texts.length) {
+      return payload.translations;
+    }
+  } catch {
+    // Offline-safe: jatuh ke fallback deterministik tanpa menggagalkan sync
+  }
+  return null;
+}
+
+function collectMissing(idObj, enObj, prefix = "", queue = []) {
+  for (const [key, idVal] of Object.entries(idObj || {})) {
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+    if (idVal && typeof idVal === "object" && !Array.isArray(idVal)) {
+      if (!enObj[key] || typeof enObj[key] !== "object") enObj[key] = {};
+      collectMissing(idVal, enObj[key], fullKey, queue);
+    } else {
+      const enVal = enObj?.[key];
+      if (typeof enVal !== "string" || enVal.trim() === "") {
+        queue.push({ parent: enObj, key, fullKey, idVal });
       }
-
-      missingCount++;
-      if (CHECK_ONLY) continue;
-
-      const translated = await translateText(srcText, SOURCE_LOCALE, target);
-      nextFlat[key] = translated;
-      cache[cacheKey][key] = { hash: srcHash, updatedAt: new Date().toISOString() };
-    }
-
-    if (!CHECK_ONLY) {
-      writeJson(targetPath, unflattenObj(nextFlat));
     }
   }
-
-  if (!CHECK_ONLY) {
-    writeJson(CACHE_PATH, cache);
-    console.log(`[Oultra29] Sync locales selesai. Kunci diproses: ${missingCount}`);
-  } else {
-    console.log(`[Oultra29] Check locales: ${missingCount} kunci perlu diperbarui.`);
-    if (missingCount > 0) process.exitCode = 1;
-  }
+  return queue;
 }
 
-main().catch((err) => {
-  console.error('[Oultra29] Gagal sync locales:', err);
-  process.exit(1);
-});
+const idData = readJson(idPath);
+const enData = readJson(enPath);
+const missing = collectMissing(idData, enData);
+
+if (missing.length > 0) {
+  const remote = await maybeRemoteTranslate(missing.map((m) => String(m.idVal ?? "")));
+  missing.forEach((item, idx) => {
+    if (typeof item.idVal !== "string") {
+      item.parent[item.key] = item.idVal;
+      return;
+    }
+    const remoteText = remote?.[idx];
+    item.parent[item.key] =
+      typeof remoteText === "string" && remoteText.trim()
+        ? remoteText
+        : fallbackTranslate(item.idVal);
+  });
+}
+
+writeJsonCrlf(idPath, idData);
+writeJsonCrlf(enPath, enData);
+console.log(`[Oultra29] sync-locales selesai. Kunci disinkronkan otomatis: ${missing.length}`);

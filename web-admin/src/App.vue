@@ -147,16 +147,16 @@ const {
     <main id="main-pelapor" tabindex="-1" class="flex-1 px-3 py-4 sm:px-4 sm:py-6 focus:outline-none">
       <div class="mx-auto max-w-2xl space-y-4">
         <section
-          aria-label="Sambutan Platform Digital Damkar Karimun"
+          aria-label="Sambutan {{ t('app.platformDigital') }} Damkar Karimun"
           class="relative overflow-hidden rounded-2xl border border-amber-400/60 bg-gradient-to-br from-[#17124d] via-[#241d73] to-[#991b1b] px-5 py-5 text-white shadow-md shadow-[#17124d]/15"
         >
           <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-400/15 blur-2xl"></div>
           <div class="relative flex flex-col gap-1.5">
             <p class="text-xs font-semibold tracking-wide text-amber-200 sm:text-sm">
-              Selamat Datang
+              {{ t('app.welcomePrefix') }}
             </p>
             <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-100 sm:text-sm">
-              di Platform DIGITAL
+              {{ t('app.inPlatformPrefix') }} {{ t('app.platformDigital') }}
             </p>
             <h2 class="text-xl font-black tracking-wide text-amber-300 drop-shadow-sm sm:text-2xl">
               DAMKAR KARIMUN
@@ -221,19 +221,19 @@ const {
           <div class="space-y-4">
             <div class="space-y-1">
               <h2 class="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">
-                Alamat Kantor / Posko
+                {{ t('app.officeAddressLabel') }}
               </h2>
               <p class="text-xs leading-relaxed text-slate-100">
-                Jalan Jendral Sudirman Komplek Perkantoran Gedung Bukit Karya Lt. 1
+                {{ t('app.officeAddressValue') }}
               </p>
               <p class="text-[11px] font-medium text-amber-100/90">
-                Kecamatan Meral
+                {{ t('app.districtLabel') }}
               </p>
             </div>
 
             <div class="space-y-1.5">
               <h2 class="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">
-                Kontak Darurat
+                {{ t('app.emergencyContactLabel') }}
               </h2>
               <div class="flex flex-col items-start gap-1.5">
                 <a

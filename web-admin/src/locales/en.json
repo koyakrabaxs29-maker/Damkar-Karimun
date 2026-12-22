@@ -49,7 +49,14 @@
     "gpsRefresh": "Refresh GPS",
     "errIncompleteForm": "Complete reporter name (min. 2 chars), active WhatsApp number, description (min. 10 chars), and valid GPS.",
     "uuIteDisclaimer": "By submitting this report, you declare that the reported incident is true.",
-    "errGpsRequired": "GPS access must be enabled and verified (accuracy <= 100 m, without Fake GPS) before the report is submitted."
+    "errGpsRequired": "GPS access must be enabled and verified (accuracy <= 100 m, without Fake GPS) before the report is submitted.",
+    "categoryLabel": "Incident Category",
+    "waiting": "Waiting...",
+    "gpsTimeoutFallback": "GPS timed out. The system is trying to retrieve the last known position again.",
+    "descMinCount": "Minimum 10 characters ({count} characters).",
+    "legalWarningTitle": "LEGAL WARNING: FALSE REPORTS PROHIBITED",
+    "legalBasisLink": "Legal Basis for False Reports",
+    "autoNormalize": "Auto-normalized"
   },
   "camera": {
     "title": "Photo / Evidence Camera",
@@ -62,6 +69,17 @@
   },
   "app": {
     "submittingToCommand": "Sending a report to the Karimun Regency Fire Department Command Center...",
-    "submitFailedHttp": "Failed to send report (HTTP {status})."
+    "submitFailedHttp": "Failed to send report (HTTP {status}).",
+    "welcomePrefix": "Welcome",
+    "platformDigital": "DIGITAL Platform",
+    "officeAddressLabel": "Office / Command Post Address",
+    "officeAddressValue": "Jl. Jendral Sudirman, Bukit Karya Office Complex, 1st Floor",
+    "districtLabel": "Meral District",
+    "emergencyContactLabel": "Emergency Contacts",
+    "inPlatformPrefix": "to"
+  },
+  "tracking": {
+    "title": "Firefighter Movement Tracking",
+    "emptyHint": "Submit the report form above to lock incident coordinates and automatically start firefighter GPS tracking."
   }
 }

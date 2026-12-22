@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useAppLocale } from "../../../i18n";
+const { t } = useAppLocale();
 // [Oultra29] Panel proses penanganan, ETA, dan lintasan gerak GPS Ketua Tim on duty
 import { computed } from "vue";
 import { usePelaporTracking } from "../composables/usePelaporTracking";
@@ -92,10 +94,9 @@ const markerY = computed(() => {
       v-if="!tracking"
       class="mt-4 rounded-xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600"
     >
-      <p class="font-semibold text-slate-800">Tracking Pergerakan Petugas Damkar</p>
+      <p class="font-semibold text-slate-800">{{ t('tracking.title') }}</p>
       <p class="mt-1 text-xs text-slate-500">
-        Kirim formulir laporan di atas untuk mengunci koordinat kejadian dan memulai pemantauan
-        posisi GPS petugas secara otomatis.
+        {{ t('tracking.emptyHint') }}
       </p>
     </div>
 

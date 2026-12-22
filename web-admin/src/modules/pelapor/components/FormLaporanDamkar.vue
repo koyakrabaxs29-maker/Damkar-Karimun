@@ -246,15 +246,15 @@ async function handleSubmit(): Promise<void> {
             class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#241d73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17124d] focus:ring-2 focus:ring-[#241d73]/20"
           />
           <p class="mt-1 text-[11px] text-slate-500">
-            Normalisasi otomatis: <span class="font-mono text-slate-700">{{ normalizedWa || "-" }}</span>
+            {{ t('pelapor.autoNormalize') }}: <span class="font-mono text-slate-700">{{ normalizedWa || "-" }}</span>
           </p>
         </div>
       </div>
 
-      <!-- 2. Kategori Kejadian -->
+      <!-- 2. {{ t('pelapor.categoryLabel') }} -->
       <div>
         <span class="block text-xs font-bold text-[#17124d]">
-          Kategori Kejadian <span class="text-red-600">*</span>
+          {{ t('pelapor.categoryLabel') }} <span class="text-red-600">*</span>
         </span>
         <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           <button
@@ -340,7 +340,7 @@ async function handleSubmit(): Promise<void> {
             class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#241d73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17124d] focus:ring-2 focus:ring-[#241d73]/20"
           ></textarea>
           <p class="mt-1 text-[11px] text-slate-500">
-            Minimal 10 karakter ({{ form.deskripsi.trim().length }} karakter).
+            {{ t('pelapor.descMinCount').replace('{count}', String(form.deskripsi.trim().length)) }}
           </p>
         </div>
 
@@ -367,7 +367,7 @@ async function handleSubmit(): Promise<void> {
         <div class="mt-3 space-y-2.5">
           <details class="rounded-lg border border-amber-300/90 bg-white/90 px-3 py-2 text-left">
             <summary class="cursor-pointer select-none text-[11px] font-bold text-[#17124d]">
-              Dasar Hukum Tentang Laporan Palsu
+              {{ t('pelapor.legalBasisLink') }}
             </summary>
             <ul class="mt-2 list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-slate-700">
               <li>
