@@ -1,12 +1,21 @@
 // [Oultra29] Layar Utama Modul Petugas (On-Duty, Daftar Laporan & Status GPS)
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import '../config/app_config.dart';
+import '../models/akun_anggota_session.dart';
 import '../models/petugas_models.dart';
 import '../services/petugas_api_service.dart';
 
 class PetugasHomeScreen extends StatefulWidget {
-  const PetugasHomeScreen({super.key});
+  const PetugasHomeScreen({
+    super.key,
+    this.session,
+    this.onLogout,
+  });
+
+  final AkunAnggotaSession? session;
+  final VoidCallback? onLogout;
 
   @override
   State<PetugasHomeScreen> createState() => _PetugasHomeScreenState();
@@ -23,6 +32,7 @@ class _PetugasHomeScreenState extends State<PetugasHomeScreen> {
   @override
   void initState() {
     super.initState();
+    _api.setSession(widget.session);
     _muatLaporan();
   }
 
@@ -61,16 +71,42 @@ class _PetugasHomeScreenState extends State<PetugasHomeScreen> {
     }
   }
 
+  Future<(double lat, double lng, double accuracy)> _ambilKoordinatAman() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return (0.9900, 104.3700, 12.0);
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return (0.9900, 104.3700, 12.0);
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 6),
+        ),
+      );
+      return (pos.latitude, pos.longitude, pos.accuracy);
+    } catch (_) {
+      return (0.9900, 104.3700, 12.0);
+    }
+  }
+
   Future<void> _kirimPingTelemetry() async {
-    // TODO: hubungkan ke Geolocator / Foreground Service Android untuk koordinat real-time.
+    final (lat, lng, accuracy) = await _ambilKoordinatAman();
     final ping = TelemetryGpsPetugas(
       petugasId: 'ketua-tim-meral-01',
       namaKetuaTim: 'Ketua Tim On Duty',
       poskoAsal: AppConfig.poskoIndukNama,
       onDuty: true,
-      latitude: 0.9900,
-      longitude: 104.3700,
-      accuracyMeters: 12,
+      latitude: lat,
+      longitude: lng,
+      accuracyMeters: accuracy,
       recordedAt: DateTime.now(),
     );
     try {
@@ -97,13 +133,25 @@ class _PetugasHomeScreenState extends State<PetugasHomeScreen> {
         title: const Text('Damkar Karimun — Petugas'),
         actions: [
           IconButton(onPressed: _muatLaporan, icon: const Icon(Icons.refresh)),
+          if (widget.onLogout != null)
+            IconButton(
+              tooltip: 'Keluar',
+              onPressed: widget.onLogout,
+              icon: const Icon(Icons.logout),
+            ),
         ],
       ),
       body: Column(
         children: [
+          if (widget.session != null)
+            ListTile(
+              dense: true,
+              title: Text('${widget.session!.namaLengkap} • ${widget.session!.role}'),
+              subtitle: Text('NIP: ${widget.session!.nip} • ${widget.session!.poskoAsal}'),
+            ),
           SwitchListTile(
-            title: const Text('Status On Duty (Ketua Tim)'),
-            subtitle: Text(_onDuty ? 'Aktif — Siaran GPS ke \' : 'Off Duty'),
+            title: const Text('Status On Duty (Petugas Lapangan)'),
+            subtitle: Text(_onDuty ? 'Aktif — Siaran GPS ke ${AppConfig.baseUrl}' : 'Off Duty'),
             value: _onDuty,
             onChanged: _toggleOnDuty,
           ),
@@ -122,15 +170,17 @@ class _PetugasHomeScreenState extends State<PetugasHomeScreen> {
                       return Card(
                         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         child: ListTile(
-                          title: Text('\ • \'),
-                          subtitle: Text('\\nWA: \'),
+                          title: Text('${item.id} • ${item.kategoriKejadian}'),
+                          subtitle: Text('${item.deskripsi}\nWA: ${item.nomorWhatsapp}'),
                           isThreeLine: true,
-                          trailing: PopupMenuButton<StatusPenangananPetugas>(
-                            onSelected: (next) => _ubahStatus(item, next),
-                            itemBuilder: (_) => StatusPenangananPetugas.values
-                                .map((s) => PopupMenuItem(value: s, child: Text(s.apiValue)))
-                                .toList(),
-                          ),
+                          trailing: (widget.session?.isKetuaTim ?? false)
+                              ? PopupMenuButton<StatusPenangananPetugas>(
+                                  onSelected: (next) => _ubahStatus(item, next),
+                                  itemBuilder: (_) => StatusPenangananPetugas.values
+                                      .map((s) => PopupMenuItem(value: s, child: Text(s.apiValue)))
+                                      .toList(),
+                                )
+                              : const Chip(label: Text('Ketua Tim')),
                         ),
                       );
                     },
