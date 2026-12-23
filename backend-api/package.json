@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "fastify": "^5.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
   }
 }

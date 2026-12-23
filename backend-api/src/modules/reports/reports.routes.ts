@@ -29,6 +29,21 @@ interface RateEntry {
 
 const waRateStore = new Map<string, RateEntry>();
 const seenIdempotencyKeys = new Set<string>();
+
+interface StoredReport {
+  id: string;
+  client_report_id: string;
+  nomor_whatsapp: string;
+  kategori_kejadian: string;
+  deskripsi: string;
+  status: string;
+  lokasi_gps: IncomingReportBody['lokasi_gps'];
+  media_urls: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+const reportsStore: StoredReport[] = [];
 const WA_REGEX = /^628[0-9]{8,12}$/;
 const WINDOW_MS = 5 * 60 * 1000;
 const MAX_REPORTS_PER_WINDOW = 3;
@@ -78,6 +93,20 @@ export async function registerReportRoutes(fastify: FastifyInstance): Promise<vo
     }
 
     seenIdempotencyKeys.add(body.client_report_id);
+    const nowIso = new Date(now).toISOString();
+    const record: StoredReport = {
+      id: body.client_report_id,
+      client_report_id: body.client_report_id,
+      nomor_whatsapp: normalizedWa,
+      kategori_kejadian: body.kategori_kejadian,
+      deskripsi: body.deskripsi,
+      status: "MENUNGGU_RESPON",
+      lokasi_gps: body.lokasi_gps,
+      media_urls: body.media_urls ?? [],
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+    reportsStore.unshift(record);
     const flaggedMock = Boolean(is_mock_location);
 
     // TODO [Oultra29]: Simpan ke PostgreSQL PostGIS + insert log_gps_pelapor + enqueue broadcast FCM seluruh personil
@@ -90,5 +119,31 @@ export async function registerReportRoutes(fastify: FastifyInstance): Promise<vo
       ip_pelapor: request.ip,
       diterima_pada: new Date(now).toISOString(),
     });
+  });
+  fastify.get('/api/v1/reports', async (_request: FastifyRequest, reply: FastifyReply) => {
+    return reply.code(200).send({ ok: true, data: reportsStore });
+  });
+
+  fastify.patch('/api/v1/reports/:id/status', async (
+    request: FastifyRequest<{ Params: { id: string }; Body: { status?: string } }>,
+    reply: FastifyReply
+  ) => {
+    const role = String(request.headers['x-damkar-role'] ?? '').toUpperCase();
+    if (role !== 'KETUA_TIM' && role !== 'ADMIN_UTAMA') {
+      return reply.code(403).send({ ok: false, code: 'FORBIDDEN', message: 'Hanya KETUA_TIM yang boleh mengubah status laporan.' });
+    }
+
+    const item = reportsStore.find((r) => r.id === request.params.id || r.client_report_id === request.params.id);
+    if (!item) {
+      return reply.code(404).send({ ok: false, code: 'NOT_FOUND', message: 'Laporan tidak ditemukan.' });
+    }
+
+    if (!request.body?.status) {
+      return reply.code(400).send({ ok: false, code: 'INVALID_STATUS', message: 'Status laporan wajib diisi.' });
+    }
+
+    item.status = request.body.status;
+    item.updated_at = new Date().toISOString();
+    return reply.code(200).send({ ok: true, data: item });
   });
 }
