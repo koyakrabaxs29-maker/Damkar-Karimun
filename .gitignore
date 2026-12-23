@@ -6,3 +6,4 @@ dist/
 *.bak
 *.tmp
 web-admin/scripts/.locales-cache.json
+android-app/windows/
