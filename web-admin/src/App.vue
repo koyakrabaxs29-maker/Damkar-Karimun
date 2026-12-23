@@ -173,6 +173,7 @@ const {
       Lewati ke formulir laporan darurat
     </a>
 <header
+  v-if="activePortal === 'pelapor'"
       class="sticky top-0 z-30 w-full border-b-2 border-amber-400/80 bg-gradient-to-r from-[#17124d] via-[#241d73] to-[#991b1b] text-white shadow-lg shadow-[#17124d]/20"
     >
       <div class="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
@@ -227,9 +228,9 @@ const {
       </div>
     </header>
 
-          <div class="mx-auto flex max-w-2xl items-center justify-end gap-2 px-4 pt-3">
+      <div v-if="activePortal === 'pelapor'" class="mx-auto flex max-w-2xl items-center justify-end gap-2 px-4 pt-3">
         <button type="button" class="rounded-lg border px-2.5 py-1 text-xs font-bold" :class="activePortal === 'pelapor' ? 'border-[#17124d] bg-[#17124d] text-white' : 'border-slate-300 bg-white text-slate-700'" @click="setPortalMode('pelapor')">Pelapor</button>
-        <button type="button" class="rounded-lg border px-2.5 py-1 text-xs font-bold" :class="activePortal === 'admin' ? 'border-[#17124d] bg-[#17124d] text-white' : 'border-slate-300 bg-white text-slate-700'" @click="setPortalMode('admin')">Admin Utama</button>
+        <button type="button" class="rounded-lg border px-2.5 py-1 text-xs font-bold border-slate-300 bg-white text-slate-700" @click="setPortalMode('admin')">Admin Utama</button>
       </div>
       <AdminUtamaPage
   v-if="activePortal === 'admin'"
@@ -310,7 +311,7 @@ const {
     </main>
       </template>
 
-    <footer class="border-t border-amber-400/80 bg-gradient-to-r from-[#17124d] via-[#5c1244] to-[#8f1626] text-slate-100">
+    <footer v-if="activePortal === 'pelapor'" class="border-t border-amber-400/80 bg-gradient-to-r from-[#17124d] via-[#5c1244] to-[#8f1626] text-slate-100">
   <div class="damkar-footer-align">
 <div class="damkar-footer-shift" :style="footerDragStyle">
 <div class="w-full py-6 w-full py-6">
@@ -413,7 +414,7 @@ const {
   </div>
 </footer>
   </div>
-  <AccessibilityWidget />
+  <AccessibilityWidget v-if="activePortal === 'pelapor'" />
 </template>
 
 <style scoped>

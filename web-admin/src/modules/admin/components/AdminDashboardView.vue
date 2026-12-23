@@ -116,14 +116,86 @@ const daftarBeritaAcara = ref<BeritaAcaraKejadian[]>([
 
 // Data Personil & Jadwal Piket
 const filterPeranPiket = ref<"SEMUA" | "Admin Aplikasi" | "Ketua Tim" | "Anggota">("SEMUA");
-const daftarPersonil = ref([
-  { nama: "Muhammad Harith", peran: "Admin Aplikasi" as const, regu: "Shift Pagi / Sistem", posko: "Posko Induk Meral", status: "Bertugas" },
-  { nama: "Nadia Putri", peran: "Admin Aplikasi" as const, regu: "Shift Malam / Sistem", posko: "Posko Induk Meral", status: "Siaga" },
-  { nama: "Bripka Hendra", peran: "Ketua Tim" as const, regu: "Regu A", posko: "Posko Induk Meral", status: "Piket Aktif" },
-  { nama: "Aipda Rahman", peran: "Ketua Tim" as const, regu: "Regu B", posko: "Posko Tebing", status: "Piket Aktif" },
-  { nama: "Brigadir Fauzi", peran: "Anggota" as const, regu: "Regu A", posko: "Posko Induk Meral", status: "Piket Aktif" },
-  { nama: "Briptu Dwi", peran: "Anggota" as const, regu: "Regu B", posko: "Posko Tanjung Batu", status: "Lepas Piket" },
+interface PersonilItem {
+  nama: string;
+  nip: string;
+  peran: "Admin Aplikasi" | "Ketua Tim" | "Anggota";
+  regu: string;
+  posko: string;
+  status: string;
+}
+
+const daftarPersonil = ref<PersonilItem[]>([
+  { nama: "Muhammad Harith", nip: "199001012015031001", peran: "Admin Aplikasi", regu: "Shift Pagi / Sistem", posko: "Posko Induk Meral", status: "Bertugas" },
+  { nama: "Nadia Putri", nip: "199405122018022002", peran: "Admin Aplikasi", regu: "Shift Malam / Sistem", posko: "Posko Induk Meral", status: "Siaga" },
+  { nama: "Bripka Hendra", nip: "198803102010121003", peran: "Ketua Tim", regu: "Regu A", posko: "Posko Induk Meral", status: "Piket Aktif" },
+  { nama: "Aipda Rahman", nip: "198607222009121004", peran: "Ketua Tim", regu: "Regu B", posko: "Posko Tebing", status: "Piket Aktif" },
+  { nama: "Brigadir Fauzi", nip: "199511042019031005", peran: "Anggota", regu: "Regu A", posko: "Posko Induk Meral", status: "Piket Aktif" },
+  { nama: "Briptu Dwi", nip: "199802182021042006", peran: "Anggota", regu: "Regu B", posko: "Posko Tanjung Batu", status: "Lepas Piket" },
 ]);
+
+const formNamaLengkap = ref("");
+const formNip = ref("");
+const formPeranAkun = ref<"Anggota" | "Ketua Tim">("Anggota");
+const formPoskoAkun = ref("Posko Induk Meral");
+const pesanAkun = ref("");
+const sedangSimpanAkun = ref(false);
+
+async function buatAkunPersonil(): Promise<void> {
+  const nama = formNamaLengkap.value.trim();
+  const nip = formNip.value.replace(/\D+/g, "").trim();
+  if (nama.length < 3 || nip.length < 8) {
+    pesanAkun.value = "Nama Lengkap (min. 3 huruf) dan NIP (min. 8 digit) wajib diisi.";
+    return;
+  }
+  if (daftarPersonil.value.some((p) => p.nip === nip)) {
+    pesanAkun.value = `NIP ${nip} sudah terdaftar.`;
+    return;
+  }
+
+  sedangSimpanAkun.value = true;
+  pesanAkun.value = "";
+  const apiRole = formPeranAkun.value === "Ketua Tim" ? "KETUA_TIM" : "ANGGOTA";
+
+  try {
+    const res = await fetch("/api/v1/personil", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-damkar-role": "ADMIN_UTAMA",
+      },
+      body: JSON.stringify({
+        namaLengkap: nama,
+        nip,
+        role: apiRole,
+        poskoAsal: formPoskoAkun.value,
+      }),
+    });
+    if (!res.ok && res.status !== 404) {
+      const errBody = await res.json().catch(() => ({}));
+      throw new Error(errBody.message || `Gagal membuat akun (HTTP ${res.status})`);
+    }
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("sudah terdaftar")) {
+      pesanAkun.value = err.message;
+      sedangSimpanAkun.value = false;
+      return;
+    }
+  }
+
+  daftarPersonil.value.unshift({
+    nama,
+    nip,
+    peran: formPeranAkun.value,
+    regu: formPeranAkun.value === "Ketua Tim" ? "Regu Komando" : "Regu Lapangan",
+    posko: formPoskoAkun.value,
+    status: "Aktif (Android)",
+  });
+  formNamaLengkap.value = "";
+  formNip.value = "";
+  pesanAkun.value = `Akun ${nama} (NIP ${nip}) siap digunakan di aplikasi Android.`;
+  sedangSimpanAkun.value = false;
+}
 
 const ringkasan = computed(() => {
   const rows = daftarLaporan.value;
@@ -576,11 +648,67 @@ onMounted(() => {
         </div>
       </div>
 
+      <form
+        class="grid gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4 sm:grid-cols-4"
+        @submit.prevent="buatAkunPersonil"
+      >
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Nama Lengkap</label>
+          <input
+            v-model="formNamaLengkap"
+            type="text"
+            required
+            placeholder="Contoh: Ahmad Fauzi"
+            class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">NIP Anggota</label>
+          <input
+            v-model="formNip"
+            type="text"
+            inputmode="numeric"
+            required
+            placeholder="18 digit NIP"
+            class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Peran & Posko</label>
+          <div class="flex gap-2">
+            <select
+              v-model="formPeranAkun"
+              class="w-1/2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-xs text-white"
+            >
+              <option value="Anggota">Anggota</option>
+              <option value="Ketua Tim">Ketua Tim</option>
+            </select>
+            <input
+              v-model="formPoskoAkun"
+              type="text"
+              class="w-1/2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-xs text-white"
+            />
+          </div>
+        </div>
+        <div class="flex items-end">
+          <button
+            type="submit"
+            :disabled="sedangSimpanAkun"
+            class="w-full rounded-xl bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+          >
+            {{ sedangSimpanAkun ? "Menyimpan..." : "Buat Akun Android" }}
+          </button>
+        </div>
+        <p v-if="pesanAkun" class="text-xs font-semibold text-emerald-300 sm:col-span-4">
+          {{ pesanAkun }}
+        </p>
+      </form>
+
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
             <tr>
-              <th class="py-2.5 pr-4">Nama Personil</th>
+              <th class="py-2.5 pr-4">Nama Personil</th>`r`n              <th class="py-2.5 pr-4">NIP</th>
               <th class="py-2.5 pr-4">Peran Piket</th>
               <th class="py-2.5 pr-4">Regu / Shift</th>
               <th class="py-2.5 pr-4">Posko</th>
@@ -589,7 +717,7 @@ onMounted(() => {
           </thead>
           <tbody class="divide-y divide-slate-800/80">
             <tr v-for="person in personilTersaring" :key="person.nama">
-              <td class="py-3 pr-4 font-bold text-white">{{ person.nama }}</td>
+              <td class="py-3 pr-4 font-bold text-white">{{ person.nama }}</td>`r`n              <td class="py-3 pr-4 font-mono text-xs text-slate-300">{{ person.nip }}</td>
               <td class="py-3 pr-4 text-amber-300">{{ person.peran }}</td>
               <td class="py-3 pr-4 text-slate-300">{{ person.regu }}</td>
               <td class="py-3 pr-4 text-slate-300">{{ person.posko }}</td>

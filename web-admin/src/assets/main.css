@@ -1,0 +1,19 @@
+/* [Oultra29] Tema Warna Logo Yudha Brama Jaya - Damkar Kabupaten Karimun */
+@import "tailwindcss";
+
+:root {
+  --dk-indigo: #241d73;
+  --dk-indigo-dark: #17124d;
+  --dk-crimson: #b91c1c;
+  --dk-gold: #eab308;
+  --dk-surface: #f4f6fb;
+}
+
+html,
+body {
+  background:
+    radial-gradient(circle at top center, rgba(36, 29, 115, 0.08), transparent 48%),
+    var(--dk-surface);
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
